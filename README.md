@@ -10,3 +10,5 @@ Pour répondre à ce problème, nous avons développé ReLoop, une application J
 Elle permet de publier des annonces, envoyer des demandes, gérer les dons, recycler des objets et suivre son impact environnemental grâce au système EcoPoints.
 
 Notre objectif : donner une seconde vie aux objets et contribuer à un environnement plus durable.
+
+Réaliser par: Jihen Bedda - Elaa Gasri - Amani Dhaouadi - Ranim Chanbeh - Eya Ferjani - Isra Jleli
