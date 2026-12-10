@@ -34,7 +34,6 @@ public class EcoPoints {
 
         historiques.get(indice).add(points);
 
-
         System.out.println("Citoyen : " + c.getNom());
         System.out.println("Poids recyclé : " + poids + " kg");
         System.out.println("Points gagnés : " + points);
