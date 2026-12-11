@@ -1,5 +1,7 @@
 package Models;
 
+import java.util.ArrayList;
+
 public class EcoPoints {
 	private int nombrePoints;
     private ArrayList<Citoyen> citoyens;
