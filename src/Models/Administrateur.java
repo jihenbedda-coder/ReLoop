@@ -13,12 +13,13 @@ public class Administrateur  extends Utilisateur{
 	public void bloquerUtilisateur(Utilisateur u) {
 		
 	  u.bloquer();
-	  System.out.println("Bloquage a");
+	  System.out.println("Bloquage effectué avec succes");
 	}
 	//debloquer
 	
 	public  void debloquerUtilisateur(Utilisateur u) {
 		u.debloquer();
+		System.out.println("Debloquage effectué avec succes ");
 		
 	}
 	//refuser annonce
