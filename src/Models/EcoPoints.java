@@ -6,7 +6,7 @@ public class EcoPoints {
 
     private int nombrePoints;
     private ArrayList<Citoyen> citoyens;
-    private ArrayList<ArrayList<Integer>>;
+    private ArrayList<ArrayList<Integer>>historiques;
 
     // Constructeur
     public EcoPoints() {
