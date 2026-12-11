@@ -20,6 +20,8 @@ public class Adresse {
 	public String getPays() {
 		return pays;
 	}
+	public Adresse() {
+    }
 	
 	public Adresse(String rue, String codePost, String ville, String pays) {
 		super();

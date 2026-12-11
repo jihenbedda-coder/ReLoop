@@ -9,6 +9,12 @@ public class Administrateur  extends Utilisateur{
 		super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse);
 		
 	}
+	 // CHARGEMENT depuis la base
+    public Administrateur(int idUtilisateur, String nom, String prenom, String email,
+                          String motDePasseHash, String telephone, Adresse adresse,
+                          boolean compteBloque) {
+        super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse, compteBloque);
+    }
 	//bloquer
 	public void bloquerUtilisateur(Utilisateur u) {
 		
@@ -25,13 +31,13 @@ public class Administrateur  extends Utilisateur{
 	//refuser annonce
 	public void refuserAnnonce(Annonce a) {
 		System.out.println("Annonce refusée !!");
-		a.setStatut("REFUSEE");
+		a.setStatut(StatutAnnonce.REFUSEE);
 		
 	}
 	//accepter annonce
 	public void accepterAnnonce(Annonce a) {
 		System.out.println("Annonce Acceptee !!");
-		a.setStatut("ACCEPTEE");
+		a.setStatut(StatutAnnonce.ACTIVE);
 	}
 	//consulterUtilisateurs
 	public ArrayList<Utilisateur> consulterUtilisateur(){

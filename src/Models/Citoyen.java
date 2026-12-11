@@ -15,7 +15,21 @@ public class Citoyen extends Utilisateur  {
 		 this.mesDemandes = new ArrayList<>();
 		 
 	}
+	  // CHARGEMENT depuis la base
+    public Citoyen(int idUtilisateur, String nom, String prenom, String email,
+                   String motDePasseHash, String telephone, Adresse adresse,
+                   boolean compteBloque, int ecoPoints) {
+        super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse, compteBloque);
+        this.ecoPoints = ecoPoints;
+    }
+    
 	
+	public int getEcoPoints() {
+		return ecoPoints;
+	}
+	public void setEcoPoints(int ecoPoints) {
+		this.ecoPoints = ecoPoints;
+	}
 	public void publierAnnonce(Annonce a) {
 		mesAnnonces.add(a);
 		 System.out.println("Annonce publiée !");
