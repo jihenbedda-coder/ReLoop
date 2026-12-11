@@ -6,7 +6,7 @@ public class EcoPoints {
 
     private int nombrePoints;
     private ArrayList<Citoyen> citoyens;
-    private ArrayList<Integer> historiques;
+    private ArrayList<ArrayList<Integer>>;
 
     // Constructeur
     public EcoPoints() {
@@ -37,6 +37,7 @@ public class EcoPoints {
         System.out.println("Citoyen : " + c.getNom());
         System.out.println("Poids recyclé : " + poids + " kg");
         System.out.println("Points gagnés : " + points);
+        c.ajouterEcoPoints(points);
     }
     // Consulter l'historique
     public void consulterHistorique(Citoyen c) {
