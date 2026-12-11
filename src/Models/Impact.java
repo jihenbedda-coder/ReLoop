@@ -1,5 +1,7 @@
 package Models;
 
+import java.time.LocalDate;
+
 public class Impact {
 	private int idImpact;
     private double quantiteDechetsEvites;
