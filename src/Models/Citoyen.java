@@ -39,6 +39,9 @@ public class Citoyen extends Utilisateur  {
     public ArrayList<Demande> consulterDemandes() {
         return mesDemandes;
     }
+    public void ajouterEcoPoints(int points) {
+        this.ecoPoints += points;
+    }
     // Consulter les EcoPoints
     public int consulterEcoPoints() {
         return ecoPoints;
