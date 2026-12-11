@@ -39,6 +39,7 @@ public class Impact {
         return quantiteDechetsEvites + quantiteCO2Evitee;
     }
 
+    
     // Mettre à jour l'impact à partir d'un objet
     public void mettreAJourImpact(Objet o) {
 
