@@ -30,6 +30,8 @@ public abstract class Utilisateur {
 	public String getMotDePasse() {
 		return motDePasseHash;
 	}
+	public void setMotDePasse(String motDePasseHash) 
+	{ this.motDePasseHash = motDePasseHash; }
 	
 	public String getTelephone() {
 		return telephone;
@@ -65,6 +67,19 @@ public abstract class Utilisateur {
 		this.adresse = adresse;
 		this.compteBloque=false;
 	}
+	 // Constructeur 2 : CHARGEMENT depuis la base (le hash est déjà haché, on ne le re-hache pas)
+    public Utilisateur(int idUtilisateur, String nom, String prenom, String email,
+                       String motDePasseHash, String telephone, Adresse adresse,
+                       boolean compteBloque) {
+        this.idUtilisateur = idUtilisateur;
+        Nom = nom;
+        Prenom = prenom;
+        this.email = email;
+        this.motDePasseHash = motDePasseHash;
+        this.telephone = telephone;
+        this.adresse = adresse;
+        this.compteBloque = compteBloque;
+    }
 	public void bloquer() {
 		compteBloque=true;
 	}
