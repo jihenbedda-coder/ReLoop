@@ -40,7 +40,7 @@ public class Objet implements Reutilisable {
         this.dateAjout = LocalDate.now();
     }
 
-    // ---------- Méthodes du diagramme ----------
+    //methodes
 
     public boolean verifierDisponibilite() {
         return disponible;
@@ -66,7 +66,7 @@ public class Objet implements Reutilisable {
         };
     }
 
-    // ---------- Getters / setters ----------
+    //  Getters / setters
 
     public int getIdObjet() { return idObjet; }
 
@@ -105,7 +105,7 @@ public class Objet implements Reutilisable {
     public boolean isDisponible() { return disponible; }
     public void setDisponible(boolean disponible) { this.disponible = disponible; }
 
-    // ---------- Méthodes utilitaires ----------
+
 
     @Override
     public String toString() {
