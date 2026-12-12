@@ -85,4 +85,4 @@ public class Citoyen extends Utilisateur  {
         return impact;
     }
 }
-}
+
