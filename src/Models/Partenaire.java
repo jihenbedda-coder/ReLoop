@@ -2,13 +2,12 @@ package Models;
 
 import java.util.ArrayList;
 
-public class Partenaire extends Utilisateur {
+public abstract class Partenaire extends Utilisateur {
 
     protected String nomOrganisation;
     protected Adresse adresseOrganisation;
     protected String domaineActivite;
 
-    // Association Partenaire (0..1) -- Demande (0..*)
     private final ArrayList<Demande> demandes = new ArrayList<>();
 
     public Partenaire(int idUtilisateur, String nom, String prenom, String email,
