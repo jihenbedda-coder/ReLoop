@@ -42,6 +42,18 @@ public class Objet implements Reutilisable {
         this.localisation = localisation;
         this.dateAjout = LocalDate.now();
     }
+ // CHARGEMENT depuis la base
+    public Objet(int idObjet, String nom, String description, EtatObjet etat,
+                 double poids, String localisation, LocalDate dateAjout, boolean disponible) {
+        this.idObjet = idObjet;
+        this.nom = nom;
+        this.description = description;
+        this.etat = etat;
+        this.poids = poids;
+        this.localisation = localisation;
+        this.dateAjout = dateAjout;
+        this.disponible = disponible;
+    }
 
     //methodes
 

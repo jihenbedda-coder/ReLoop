@@ -26,6 +26,15 @@ public class Demande {
         this.message = message;
         this.typeDemande = typeDemande;
     }
+ // CHARGEMENT depuis la base
+    public Demande(int idDemande, LocalDate dateDemande, String message,
+                   StatutDemande statut, TypeDemande typeDemande) {
+        this.idDemande = idDemande;
+        this.dateDemande = dateDemande;
+        this.message = message;
+        this.statut = statut;
+        this.typeDemande = typeDemande;
+    }
 
     // ----- Méthodes du diagramme -----
     public void envoyer() {
