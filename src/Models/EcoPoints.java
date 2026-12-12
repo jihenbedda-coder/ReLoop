@@ -1,71 +1,46 @@
 package Models;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class EcoPoints {
 	private int nombrePoints;
-    private ArrayList<Citoyen> citoyens;
-    private ArrayList<ArrayList<Integer>> historiques;
+    private final LocalDate date = LocalDate.now();
 
-    // Constructeur
     public EcoPoints() {
-    	nombrePoints=0;
-    	citoyens = new ArrayList<>();
-        historiques = new ArrayList<>();
     }
 
-    // Attribuer des points selon le poids
+    public EcoPoints(int nombrePoints) {
+        this.nombrePoints = nombrePoints;
+    }
+
+    // 5 points par kg
     public void attribuerPoints(Citoyen c, double poids) {
-    	if (poids <= 0) {
+        if (poids <= 0) {
             System.out.println("Poids invalide !");
             return;
         }
-
         int points = (int) (poids * 5);
-        int indice = citoyens.indexOf(c);
-
-     // Si le citoyen n'existe pas encore
-        if (indice == -1) {
-            citoyens.add(c);
-            historiques.add(new ArrayList<Integer>());
-            indice = citoyens.size() - 1;
-        }
-
-        historiques.get(indice).add(points);
-
-        System.out.println("Citoyen : " + c.getNom());
-        System.out.println("Poids recyclé : " + poids + " kg");
-        System.out.println("Points gagnés : " + points);
         c.ajouterEcoPoints(points);
+        System.out.println(c.getNom() + " : " + points + " points gagnés (" + poids + " kg)");
     }
-    // Consulter l'historique
+
     public void consulterHistorique(Citoyen c) {
-
-    	int indice = citoyens.indexOf(c);
-
-        if (indice == -1) {
+        if (c.getHistoriquePoints().isEmpty()) {
             System.out.println("Aucun historique disponible.");
             return;
         }
-
         System.out.println("Historique de " + c.getNom() + " :");
-
-        for (int p : historiques.get(indice)) {
-            System.out.println(p + " points");
+        for (EcoPoints e : c.getHistoriquePoints()) {
+            System.out.println(e.date + " : " + e.nombrePoints + " points");
         }
     }
 
-    // Calculer le total des points
     public int calculerTotalPoints(Citoyen c) {
-    	int indice = citoyens.indexOf(c);
+        return c.consulterEcoPoints();
+    }
 
-        if (indice != -1) {
-            for (int p : historiques.get(indice)) {
-                nombrePoints += p;
-            }
-        }
-
+    public int getNombrePoints() {
         return nombrePoints;
     }
-
 }
