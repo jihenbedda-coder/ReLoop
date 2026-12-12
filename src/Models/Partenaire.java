@@ -2,7 +2,7 @@ package Models;
 
 import java.util.ArrayList;
 
-public class Partenaire extends Utilisateur {
+public abstract class Partenaire extends Utilisateur {
 
     protected String nomOrganisation;
     protected Adresse adresseOrganisation;
