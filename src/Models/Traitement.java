@@ -2,6 +2,7 @@ package Models;
 
 import java.time.LocalDate;
 
+
 public class Traitement {
 	private LocalDate dateTraitement;
     private double quantiteKg;
