@@ -8,7 +8,6 @@ public class CentreRecyclage extends Partenaire implements Traitable {
     private double capaciteTraitement; // en kg
     private String horaires;
 
-    // CentreRecyclage (0..*) -- Objet (0..*), avec la classe-association Traitement
     private final ArrayList<Traitement> traitements = new ArrayList<>();
 
     public CentreRecyclage(int idUtilisateur, String nom, String prenom, String email,
@@ -22,16 +21,21 @@ public class CentreRecyclage extends Partenaire implements Traitable {
         this.horaires = horaires;
     }
 
+    // Recyclable = ne peut plus être réutilisé
     @Override
     public boolean verifierObjet(Objet o) {
-        return o != null
-                && o.isDisponible()
-                && calculerChargeEnCours() + o.getPoids() <= capaciteTraitement;
+        return o != null && !o.verifierReutilisation();
     }
 
     public void accepterObjet(Objet o) {
         if (!verifierObjet(o)) {
-            throw new IllegalArgumentException("Cet objet ne peut pas être accepté.");
+            throw new IllegalArgumentException("Cet objet n'est pas recyclable.");
+        }
+        if (!o.isDisponible()) {
+            throw new IllegalStateException("Cet objet n'est pas disponible.");
+        }
+        if (calculerChargeEnCours() + o.getPoids() > capaciteTraitement) {
+            throw new IllegalStateException("Capacité de traitement dépassée.");
         }
         Traitement traitement = new Traitement(o, LocalDate.now(), o.getPoids());
         traitement.setStatut(StatutTraitement.ACCEPTE);
@@ -41,19 +45,17 @@ public class CentreRecyclage extends Partenaire implements Traitable {
 
     public void recyclerObjet(Objet o) {
         Traitement traitement = trouverTraitement(o);
-        if (traitement == null || traitement.getStatut() != StatutTraitement.ACCEPTE) {
-            throw new IllegalStateException("L'objet doit d'abord être accepté.");
-        }
         traitement.setStatut(StatutTraitement.RECYCLE);
     }
 
-    // Traitement complet : acceptation (si nécessaire) puis recyclage
+    // Recycle l'objet seulement s'il a été vérifié et accepté
+    // (accepterObjet fait la vérification avant d'accepter)
     @Override
     public void traiterObjet(Objet o) {
-        if (trouverTraitement(o) == null) {
-            accepterObjet(o);
+        Traitement traitement = trouverTraitement(o);
+        if (traitement != null && traitement.getStatut() == StatutTraitement.ACCEPTE) {
+            recyclerObjet(o);
         }
-        recyclerObjet(o);
     }
 
     private Traitement trouverTraitement(Objet o) {
