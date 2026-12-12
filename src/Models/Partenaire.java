@@ -1,5 +1,57 @@
 package Models;
 
-public abstract class Partenaire {
+import java.util.ArrayList;
 
+public class Partenaire extends Utilisateur {
+
+    protected String nomOrganisation;
+    protected Adresse adresseOrganisation;
+    protected String domaineActivite;
+
+    // Association Partenaire (0..1) -- Demande (0..*)
+    private final ArrayList<Demande> demandes = new ArrayList<>();
+
+    public Partenaire(int idUtilisateur, String nom, String prenom, String email,
+                      String motDePasse, String telephone, Adresse adresse,
+                      String nomOrganisation, Adresse adresseOrganisation,
+                      String domaineActivite) throws Exception {
+        super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse);
+        this.nomOrganisation = nomOrganisation;
+        this.adresseOrganisation = adresseOrganisation;
+        this.domaineActivite = domaineActivite;
+    }
+
+    public ArrayList<Demande> consulterDemandes() {
+        return new ArrayList<>(demandes); // copie : protège la liste interne
+    }
+
+    public void ajouterDemande(Demande demande) {
+        if (demande != null && !demandes.contains(demande)) {
+            demandes.add(demande);
+        }
+    }
+
+    public String getNomOrganisation() {
+        return nomOrganisation;
+    }
+
+    public void setNomOrganisation(String nomOrganisation) {
+        this.nomOrganisation = nomOrganisation;
+    }
+
+    public Adresse getAdresseOrganisation() {
+        return adresseOrganisation;
+    }
+
+    public void setAdresseOrganisation(Adresse adresseOrganisation) {
+        this.adresseOrganisation = adresseOrganisation;
+    }
+
+    public String getDomaineActivite() {
+        return domaineActivite;
+    }
+
+    public void setDomaineActivite(String domaineActivite) {
+        this.domaineActivite = domaineActivite;
+    }
 }
