@@ -1,6 +1,6 @@
 package Models;
-
 import java.time.LocalDate;
+import java.util.ArrayList;
 
 public class Impact {
 	private int idImpact;
@@ -11,6 +11,9 @@ public class Impact {
     private LocalDate dateCalcul;
 
     private static int compteur = 0;
+
+    // comptabilise 0..* objets
+    private final ArrayList<Objet> objets = new ArrayList<>();
 
     // Constructeur
     public Impact() {
@@ -42,6 +45,10 @@ public class Impact {
     // Mettre à jour l'impact à partir d'un objet
     public void mettreAJourImpact(Objet o) {
 
+        if (o != null && objets.contains(o)) {
+            return; // déjà comptabilisé
+        }
+
         if (o == null) {
             System.out.println("Objet invalide !");
             return;
@@ -60,6 +67,7 @@ public class Impact {
             nombreObjetsRecycles++;
         }
 
+        objets.add(o);
         quantiteDechetsEvites += poids;
 
         quantiteCO2Evitee += poids * 2;

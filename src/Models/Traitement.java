@@ -8,13 +8,20 @@ public class Traitement {
     private double quantiteKg;
     private StatutTraitement statut;
 
-    // Constructeur
-    public Traitement(double quantiteKg, StatutTraitement statut) {
+    private final Objet objet;
+    private final CentreRecyclage centre;
 
+    // Constructeur
+    public Traitement(Objet objet, CentreRecyclage centre) {
+        this.objet = objet;
+        this.centre = centre;
         this.dateTraitement = LocalDate.now();
-        this.quantiteKg = quantiteKg;
-        this.statut = statut;
+        this.quantiteKg = objet.getPoids();
+        this.statut = StatutTraitement.RECU;
     }
+
+    public Objet getObjet() { return objet; }
+    public CentreRecyclage getCentre() { return centre; }
 
     // Getters
     public LocalDate getDateTraitement() {
