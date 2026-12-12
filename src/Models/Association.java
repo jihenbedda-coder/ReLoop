@@ -1,6 +1,5 @@
 package Models;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class Association extends Partenaire implements Traitable {
@@ -18,6 +17,18 @@ public class Association extends Partenaire implements Traitable {
                        int nombreBeneficiaires) throws Exception {
         super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse,
               nomOrganisation, adresseOrganisation, domaineActivite);
+        this.domaineSocial = domaineSocial;
+        setNombreBeneficiaires(nombreBeneficiaires);
+    }
+
+    // CHARGEMENT depuis la base
+    public Association(int idUtilisateur, String nom, String prenom, String email,
+                       String motDePasseHash, String telephone, Adresse adresse,
+                       boolean compteBloque, String nomOrganisation,
+                       Adresse adresseOrganisation, String domaineActivite,
+                       String domaineSocial, int nombreBeneficiaires) {
+        super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse,
+              compteBloque, nomOrganisation, adresseOrganisation, domaineActivite);
         this.domaineSocial = domaineSocial;
         setNombreBeneficiaires(nombreBeneficiaires);
     }
@@ -40,7 +51,11 @@ public class Association extends Partenaire implements Traitable {
         if (!verifierObjet(o)) {
             throw new IllegalArgumentException("Cet objet ne peut pas être reçu en don.");
         }
-        dons.add(new Don());
+        dons.add(new Don(o, this, donateur));
+        if (donateur != null) {
+            // avant setDisponible(false), pour compter l'objet comme réutilisé
+            donateur.consulterImpact().mettreAJourImpact(o);
+        }
         o.setDisponible(false);
     }
 
@@ -52,7 +67,7 @@ public class Association extends Partenaire implements Traitable {
     public ArrayList<Objet> consulterDons() {
         ArrayList<Objet> objets = new ArrayList<>();
         for (Don don : dons) {
-            //objets.add(don.getObjet());
+            objets.add(don.getObjet());
         }
         return objets;
     }

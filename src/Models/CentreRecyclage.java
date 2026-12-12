@@ -1,6 +1,5 @@
 package Models;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class CentreRecyclage extends Partenaire implements Traitable {
@@ -8,7 +7,6 @@ public class CentreRecyclage extends Partenaire implements Traitable {
     private double capaciteTraitement; // en kg
     private String horaires;
 
-    // CentreRecyclage (0..*) -- Objet (0..*), avec la classe-association Traitement
     private final ArrayList<Traitement> traitements = new ArrayList<>();
 
     public CentreRecyclage(int idUtilisateur, String nom, String prenom, String email,
@@ -22,18 +20,35 @@ public class CentreRecyclage extends Partenaire implements Traitable {
         this.horaires = horaires;
     }
 
+    // CHARGEMENT depuis la base
+    public CentreRecyclage(int idUtilisateur, String nom, String prenom, String email,
+                           String motDePasseHash, String telephone, Adresse adresse,
+                           boolean compteBloque, String nomOrganisation,
+                           Adresse adresseOrganisation, String domaineActivite,
+                           double capaciteTraitement, String horaires) {
+        super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse,
+              compteBloque, nomOrganisation, adresseOrganisation, domaineActivite);
+        setCapaciteTraitement(capaciteTraitement);
+        this.horaires = horaires;
+    }
+
+    // Recyclable = ne peut plus être réutilisé
     @Override
     public boolean verifierObjet(Objet o) {
-        return o != null
-                && o.isDisponible()
-                && calculerChargeEnCours() + o.getPoids() <= capaciteTraitement;
+        return o != null && !o.verifierReutilisation();
     }
 
     public void accepterObjet(Objet o) {
         if (!verifierObjet(o)) {
-            throw new IllegalArgumentException("Cet objet ne peut pas être accepté.");
+            throw new IllegalArgumentException("Cet objet n'est pas recyclable.");
         }
-        Traitement traitement = new Traitement(o, LocalDate.now(), o.getPoids());
+        if (!o.isDisponible()) {
+            throw new IllegalStateException("Cet objet n'est pas disponible.");
+        }
+        if (calculerChargeEnCours() + o.getPoids() > capaciteTraitement) {
+            throw new IllegalStateException("Capacité de traitement dépassée.");
+        }
+        Traitement traitement = new Traitement(o, this);
         traitement.setStatut(StatutTraitement.ACCEPTE);
         traitements.add(traitement);
         o.setDisponible(false);
@@ -42,23 +57,24 @@ public class CentreRecyclage extends Partenaire implements Traitable {
     public void recyclerObjet(Objet o) {
         Traitement traitement = trouverTraitement(o);
         if (traitement == null || traitement.getStatut() != StatutTraitement.ACCEPTE) {
-            throw new IllegalStateException("L'objet doit d'abord être accepté.");
+            throw new IllegalStateException("Cet objet doit d'abord être accepté.");
         }
         traitement.setStatut(StatutTraitement.RECYCLE);
     }
 
-    // Traitement complet : acceptation (si nécessaire) puis recyclage
+    // Recycle l'objet seulement s'il a été vérifié et accepté
+    // (accepterObjet fait la vérification avant d'accepter)
     @Override
     public void traiterObjet(Objet o) {
-        if (trouverTraitement(o) == null) {
-            accepterObjet(o);
+        Traitement traitement = trouverTraitement(o);
+        if (traitement != null && traitement.getStatut() == StatutTraitement.ACCEPTE) {
+            recyclerObjet(o);
         }
-        recyclerObjet(o);
     }
 
     private Traitement trouverTraitement(Objet o) {
         for (Traitement t : traitements) {
-            if (t.getIdObjet() == o) {
+            if (t.getObjet().equals(o)) {
                 return t;
             }
         }

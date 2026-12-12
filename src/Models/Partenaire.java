@@ -2,13 +2,12 @@ package Models;
 
 import java.util.ArrayList;
 
-public class Partenaire extends Utilisateur {
+public abstract class Partenaire extends Utilisateur {
 
     protected String nomOrganisation;
     protected Adresse adresseOrganisation;
     protected String domaineActivite;
 
-    // Association Partenaire (0..1) -- Demande (0..*)
     private final ArrayList<Demande> demandes = new ArrayList<>();
 
     public Partenaire(int idUtilisateur, String nom, String prenom, String email,
@@ -21,12 +20,24 @@ public class Partenaire extends Utilisateur {
         this.domaineActivite = domaineActivite;
     }
 
+    // CHARGEMENT depuis la base
+    public Partenaire(int idUtilisateur, String nom, String prenom, String email,
+                      String motDePasseHash, String telephone, Adresse adresse,
+                      boolean compteBloque, String nomOrganisation,
+                      Adresse adresseOrganisation, String domaineActivite) {
+        super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse, compteBloque);
+        this.nomOrganisation = nomOrganisation;
+        this.adresseOrganisation = adresseOrganisation;
+        this.domaineActivite = domaineActivite;
+    }
+
     public ArrayList<Demande> consulterDemandes() {
         return new ArrayList<>(demandes); // copie : protège la liste interne
     }
 
     public void ajouterDemande(Demande demande) {
         if (demande != null && !demandes.contains(demande)) {
+            demande.setPartenaire(this);
             demandes.add(demande);
         }
     }

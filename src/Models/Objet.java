@@ -1,17 +1,17 @@
+// Package des classes modèles
 package Models;
+
+// Importations : gestion des dates et calcul du hashCode
 import java.time.LocalDate;
 import java.util.Objects;
 
-/**
- * Classe mère de tous les objets déposés sur Reloop.
- * Les attributs sont "protected"  pour être
- * accessibles directement par les sous-classes.
- */
+
 public class Objet implements Reutilisable {
 
     /** Compteur pour garantir {unique} sur idObjet (remplacé plus tard par la base de données). */
     private static int compteurId = 0;
 
+    // Attributs
     protected final int idObjet;
     protected String nom;
     protected String description;
@@ -21,7 +21,9 @@ public class Objet implements Reutilisable {
     protected final LocalDate dateAjout;
     protected boolean disponible = true;
 
+    // Constructeur : vérifie les données puis crée l'objet
     public Objet(String nom, String description, EtatObjet etat, double poids, String localisation) {
+        // Contrôles : nom et état obligatoires, poids positif
         if (nom == null || nom.isBlank()) {
             throw new IllegalArgumentException("Le nom de l'objet est obligatoire.");
         }
@@ -31,6 +33,7 @@ public class Objet implements Reutilisable {
         if (poids <= 0) {
             throw new IllegalArgumentException("Le poids doit être strictement positif.");
         }
+        // Initialisation : identifiant unique, valeurs reçues et date du jour
         this.idObjet = ++compteurId;
         this.nom = nom;
         this.description = description;
@@ -42,10 +45,12 @@ public class Objet implements Reutilisable {
 
     //methodes
 
+    // Indique si l'objet est encore disponible
     public boolean verifierDisponibilite() {
         return disponible;
     }
 
+    // Affiche les informations de l'objet dans la console
     public void afficherDetails() {
         System.out.println(this);
     }
@@ -68,8 +73,10 @@ public class Objet implements Reutilisable {
 
     //  Getters / setters
 
+    // Identifiant : lecture seule
     public int getIdObjet() { return idObjet; }
 
+    // Nom : ne peut pas être vide
     public String getNom() { return nom; }
     public void setNom(String nom) {
         if (nom == null || nom.isBlank()) {
@@ -78,9 +85,11 @@ public class Objet implements Reutilisable {
         this.nom = nom;
     }
 
+    // Description
     public String getDescription() { return description; }
     public void setDescription(String description) { this.description = description; }
 
+    // État : ne peut pas être null
     public EtatObjet getEtat() { return etat; }
     public void setEtat(EtatObjet etat) {
         if (etat == null) {
@@ -89,6 +98,7 @@ public class Objet implements Reutilisable {
         this.etat = etat;
     }
 
+    // Poids : doit rester positif
     public double getPoids() { return poids; }
     public void setPoids(double poids) {
         if (poids <= 0) {
@@ -97,16 +107,19 @@ public class Objet implements Reutilisable {
         this.poids = poids;
     }
 
+    // Localisation
     public String getLocalisation() { return localisation; }
     public void setLocalisation(String localisation) { this.localisation = localisation; }
 
+    // Date d'ajout : lecture seule
     public LocalDate getDateAjout() { return dateAjout; }
 
+    // Disponibilité
     public boolean isDisponible() { return disponible; }
     public void setDisponible(boolean disponible) { this.disponible = disponible; }
 
 
-
+    // Représentation de l'objet sous forme de texte
     @Override
     public String toString() {
         return getClass().getSimpleName() + " #" + idObjet
@@ -126,6 +139,7 @@ public class Objet implements Reutilisable {
         return idObjet == autre.idObjet;
     }
 
+    // Code de hachage
     @Override
     public int hashCode() {
         return Objects.hash(idObjet);
