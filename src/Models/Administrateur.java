@@ -30,22 +30,33 @@ public class Administrateur  extends Utilisateur{
 	}
 	//refuser annonce
 	public void refuserAnnonce(Annonce a) {
-		System.out.println("Annonce refusée !!");
-		a.setStatut(StatutAnnonce.REFUSEE);
-		
+		moderer(a, StatutAnnonce.REFUSEE);
 	}
 	//accepter annonce
 	public void accepterAnnonce(Annonce a) {
-		System.out.println("Annonce Acceptee !!");
-		a.setStatut(StatutAnnonce.ACTIVE);
+		moderer(a, StatutAnnonce.ACTIVE);
+	}
+	// seule une annonce en attente peut être modérée
+	private void moderer(Annonce a, StatutAnnonce decision) {
+		if (a.consulterStatut() != StatutAnnonce.EN_ATTENTE) {
+			System.out.println("Cette annonce n'est pas en attente.");
+			return;
+		}
+		a.setStatut(decision);
+		a.setModerateur(this);
+		System.out.println("Annonce " + decision);
+	}
+	// liste en mémoire (remplacée plus tard par la base de données)
+	private final ArrayList<Utilisateur> utilisateurs = new ArrayList<>();
+
+	public void ajouterUtilisateur(Utilisateur u) {
+		if (u != null && !utilisateurs.contains(u)) {
+			utilisateurs.add(u);
+		}
 	}
 	//consulterUtilisateurs
-	public ArrayList<Utilisateur> consulterUtilisateur(){
-		System.out.println("Liste des utilisateurs :");
-
-        return new ArrayList<Utilisateur>(); 
-		
+	public ArrayList<Utilisateur> consulterUtilisateurs() {
+		return new ArrayList<>(utilisateurs);
 	}
-
 	
 }
