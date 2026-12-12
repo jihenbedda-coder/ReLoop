@@ -2,6 +2,7 @@ package Models;
 
 public class EquipementElectronique extends Objet {
 
+    
     private String marque;
     private String modele;
     private String typeEquipement;
@@ -19,7 +20,16 @@ public class EquipementElectronique extends Objet {
         this.presenceBatterie = presenceBatterie;
     }
 
-    /** Un appareil n'est réutilisable tel quel que s'il fonctionne. */
+    
+
+    /** Un texte est valide s'il n'est pas null et pas vide (espaces ignorés). */
+    private boolean texteValide(String texte) {
+        return texte != null && !texte.trim().equals("");
+    }
+
+    
+
+    /** Un appareil n'est réutilisable tel quel que s'il fonctionne (en plus de la règle du parent). */
     @Override
     public boolean verifierReutilisation() {
         return super.verifierReutilisation() && fonctionnel;
@@ -29,23 +39,51 @@ public class EquipementElectronique extends Objet {
     public String conseillerAction() {
         if (fonctionnel && etat != EtatObjet.MAUVAIS) {
             return "Don ou vente";
-        }
-        if (etat != EtatObjet.MAUVAIS) {
+        } else if (etat != EtatObjet.MAUVAIS) {
             return "Réparation";
+        } else if (presenceBatterie) {
+            return "Retirer la batterie puis recyclage DEEE";
+        } else {
+            return "Recyclage DEEE";
         }
-        return presenceBatterie
-                ? "Retirer la batterie puis recyclage DEEE"
-                : "Recyclage DEEE";
     }
 
+    // ---------- Méthode propre à EquipementElectronique ----------
+
+    /** Un appareil en panne qui contient une batterie doit être manipulé avec précaution au recyclage. */
+    public boolean estDangereux() {
+        return presenceBatterie && !fonctionnel;
+    }
+
+    // ---------- Getters / setters ----------
+    
+
     public String getMarque() { return marque; }
-    public void setMarque(String marque) { this.marque = marque; }
+    public boolean setMarque(String marque) {
+        if (texteValide(marque)) {
+            this.marque = marque;
+            return true;
+        }
+        return false;
+    }
 
     public String getModele() { return modele; }
-    public void setModele(String modele) { this.modele = modele; }
+    public boolean setModele(String modele) {
+        if (texteValide(modele)) {
+            this.modele = modele;
+            return true;
+        }
+        return false;
+    }
 
     public String getTypeEquipement() { return typeEquipement; }
-    public void setTypeEquipement(String typeEquipement) { this.typeEquipement = typeEquipement; }
+    public boolean setTypeEquipement(String typeEquipement) {
+        if (texteValide(typeEquipement)) {
+            this.typeEquipement = typeEquipement;
+            return true;
+        }
+        return false;
+    }
 
     public boolean isFonctionnel() { return fonctionnel; }
     public void setFonctionnel(boolean fonctionnel) { this.fonctionnel = fonctionnel; }
@@ -61,5 +99,3 @@ public class EquipementElectronique extends Objet {
                 + (presenceBatterie ? " | contient une batterie" : "");
     }
 }
-
-

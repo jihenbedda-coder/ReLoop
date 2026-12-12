@@ -13,10 +13,8 @@ public class TestObjets {
         objets.add(new Meuble("Armoire", "Porte cassée", EtatObjet.MAUVAIS, 40, "Ariana","Aggloméré", new Dimensions(180, 60, 200), false));
         objets.add(new Vetement("Veste", "Veste d'hiver", EtatObjet.NEUF, 0.9, "Sousse","M", "Noir", "Laine", "Manteau"));
         objets.add(new Vetement("Jean", "Très usé", EtatObjet.MAUVAIS, 0.6, "Tunis","38", "Bleu", "Coton", "Pantalon"));
-        objets.add(new EquipementElectronique("Ordinateur portable", "Écran fissuré", EtatObjet.MOYEN, 2.1,
-                "Sfax", "Dell", "Latitude 5490", "Ordinateur", false, true));
-        objets.add(new EquipementElectronique("Téléphone", "Ne s'allume plus", EtatObjet.MAUVAIS, 0.2,
-                "Tunis", "Samsung", "A12", "Smartphone", false, true));
+        objets.add(new EquipementElectronique("Ordinateur portable", "Écran fissuré", EtatObjet.MOYEN, 2.1,"Sfax", "Dell", "Latitude 5490", "Ordinateur", false, true));
+        objets.add(new EquipementElectronique("Téléphone", "Ne s'allume plus", EtatObjet.MAUVAIS, 0.2,"Tunis", "Samsung", "A12", "Smartphone", false, true));
 
         // 1. Polymorphisme : chaque objet donne son propre conseil
         System.out.println("=== Détails et conseils ===");
