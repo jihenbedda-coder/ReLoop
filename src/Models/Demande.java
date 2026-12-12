@@ -14,9 +14,9 @@ public class Demande {
     private StatutDemande statut = StatutDemande.EN_ATTENTE;
     private TypeDemande typeDemande;
 
-    // ----- Relations avec les classes de tes collègues (à activer à l'étape 3.5) -----
-    // private Citoyen citoyen;        // le citoyen qui envoie la demande
-    // private Partenaire partenaire;  // 0..1 : le partenaire concerné
+    private Citoyen citoyen;        // envoie (1)
+    private Partenaire partenaire;  // 0..1
+    private Annonce annonce;        // annonce qui reçoit la demande
 
     // ----- Constructeur -----
     public Demande(String message, TypeDemande typeDemande) {
@@ -79,4 +79,11 @@ public class Demande {
     public void setTypeDemande(TypeDemande typeDemande) {
         this.typeDemande = typeDemande;
     }
+
+    public Citoyen getCitoyen() { return citoyen; }
+    public void setCitoyen(Citoyen citoyen) { this.citoyen = citoyen; }
+    public Partenaire getPartenaire() { return partenaire; }
+    public void setPartenaire(Partenaire partenaire) { this.partenaire = partenaire; }
+    public Annonce getAnnonce() { return annonce; }
+    public void setAnnonce(Annonce annonce) { this.annonce = annonce; }
 }

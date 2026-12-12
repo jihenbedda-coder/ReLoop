@@ -7,19 +7,21 @@ public class Don {
     // ----- Attribut du diagramme -----
     private LocalDate dateReception;
 
-    // ----- Relations avec les classes de tes collègues (à activer à l'étape 3.5) -----
-    // private Objet objet;              // l'objet donné
-    // private Association association;  // l'association qui reçoit le don
-    // private Citoyen citoyen;          // 0..1 : le citoyen concerné
+    private final Objet objet;              // l'objet donné
+    private final Association association;  // l'association qui reçoit
+    private final Citoyen citoyen;          // 0..1 : le donateur
 
-    // ----- Constructeurs -----
-    public Don() {
+    // ----- Constructeur -----
+    public Don(Objet objet, Association association, Citoyen citoyen) {
+        this.objet = objet;
+        this.association = association;
+        this.citoyen = citoyen;
         this.dateReception = LocalDate.now();
     }
 
-    public Don(LocalDate dateReception) {
-        this.dateReception = dateReception;
-    }
+    public Objet getObjet() { return objet; }
+    public Association getAssociation() { return association; }
+    public Citoyen getCitoyen() { return citoyen; }
 
     // ----- Getter / Setter -----
     public LocalDate getDateReception() {
