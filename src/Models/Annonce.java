@@ -7,6 +7,9 @@ public class Annonce {
 
     private static int compteur = 0;
 
+    // toutes les annonces publiées (remplacé plus tard par la base)
+    private static final ArrayList<Annonce> publiees = new ArrayList<>();
+
     // ----- Attributs du diagramme -----
     private int idAnnonce;
     private String titre;
@@ -18,23 +21,30 @@ public class Annonce {
     // ----- Relation "Reçoit" : une Annonce reçoit 0..* Demandes (composition) -----
     private ArrayList<Demande> demandes = new ArrayList<>();
 
-    // ----- Relations avec les classes de tes collègues (à activer à l'étape 3.5) -----
-    // private Citoyen citoyen;  // le citoyen qui publie l'annonce
-    // private Objet objet;     // l'objet concerné par l'annonce
+    private Citoyen citoyen;              // publie (1), fixé par publierAnnonce
+    private final Objet objet;            // l'objet concerné (1)
+    private Administrateur moderateur;    // modère (0..1)
 
     // ----- Constructeur -----
-    public Annonce(String titre, String description, TypeOffre typeOffre) {
+    public Annonce(String titre, String description, TypeOffre typeOffre, Objet objet) {
+        if (objet == null) {
+            throw new IllegalArgumentException("Une annonce concerne obligatoirement un objet.");
+        }
         compteur++;
         this.idAnnonce = compteur;
         this.titre = titre;
         this.description = description;
         this.typeOffre = typeOffre;
+        this.objet = objet;
     }
 
     // ----- Méthodes du diagramme -----
     public void publier() {
         this.datePublication = LocalDate.now();
         this.statut = StatutAnnonce.EN_ATTENTE;
+        if (!publiees.contains(this)) {
+            publiees.add(this);
+        }
     }
 
     public void modifierAnnonce(String titre, String description, TypeOffre typeOffre) {
@@ -60,7 +70,10 @@ public class Annonce {
 
     // ----- Méthode ajoutée pour remplir la liste des demandes -----
     public void ajouterDemande(Demande d) {
-        demandes.add(d);
+        if (d != null && !demandes.contains(d)) {
+            d.setAnnonce(this);
+            demandes.add(d);
+        }
     }
 
     // ----- Getters / Setter -----
@@ -86,5 +99,26 @@ public class Annonce {
 
     public void setStatut(StatutAnnonce statut) {
         this.statut = statut;
+    }
+
+    public static ArrayList<Annonce> getAnnoncesActives() {
+        ArrayList<Annonce> actives = new ArrayList<>();
+        for (Annonce a : publiees) {
+            if (a.statut == StatutAnnonce.ACTIVE) {
+                actives.add(a);
+            }
+        }
+        return actives;
+    }
+
+    public Citoyen getCitoyen() { return citoyen; }
+    public void setCitoyen(Citoyen citoyen) { this.citoyen = citoyen; }
+    public Objet getObjet() { return objet; }
+    public Administrateur getModerateur() { return moderateur; }
+    public void setModerateur(Administrateur moderateur) { this.moderateur = moderateur; }
+
+    @Override
+    public String toString() {
+        return "Annonce #" + idAnnonce + " | " + titre + " | " + typeOffre + " | " + statut;
     }
 }
