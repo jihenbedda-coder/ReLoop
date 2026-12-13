@@ -13,6 +13,12 @@ public class DatabaseConnection {
 
     public static Connection getConnection() throws SQLException {
         if (connection == null || connection.isClosed()) {
+        	try {
+				Class.forName("org.sqlite.JDBC");
+			} catch (ClassNotFoundException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
             connection = DriverManager.getConnection(URL);
             // Active la vérification des clés étrangères dans SQLite
             try (Statement stmt = connection.createStatement()) {
