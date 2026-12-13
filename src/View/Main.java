@@ -57,6 +57,15 @@ public class Main extends Application {
             tabs.getTabs().add(onglet("Modération", l,
                     bouton("Accepter", () -> { annonces.moderer(u, choix(l), true); maj.run(); }),
                     bouton("Refuser", () -> { annonces.moderer(u, choix(l), false); maj.run(); })));
+
+            ListView<Utilisateur> lu = liste(x -> x.getPrenom() + " " + x.getNom() + " | " + x.getEmail()
+                    + " | " + x.getClass().getSimpleName() + (x.isCompteBloque() ? " | BLOQUÉ" : " | actif"));
+            Action majU = () -> lu.getItems().setAll(auth.lister());
+            essayer(majU);
+            tabs.getTabs().add(onglet("Utilisateurs", lu,
+                    bouton("Bloquer", () -> { auth.bloquer(u, choix(lu).getIdUtilisateur(), true); majU.run(); }),
+                    bouton("Débloquer", () -> { auth.bloquer(u, choix(lu).getIdUtilisateur(), false); majU.run(); }),
+                    bouton("Actualiser", majU)));
         } else if (u instanceof Citoyen c) {
             ListView<Annonce> l = liste(texte);
             TextField msg = champ("Message");
