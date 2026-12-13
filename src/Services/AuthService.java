@@ -26,9 +26,12 @@ public class AuthService {
         dao.changerStatutBlocage(idCible, bloque);
     }
 
+    public java.util.List<Utilisateur> lister() throws Exception {
+        return dao.listerTous().stream().filter(u -> !(u instanceof Administrateur)).toList();
+    }
+
     public void creerAdminParDefaut() throws Exception {
         if (dao.listerTous().stream().noneMatch(u -> u instanceof Administrateur))
             inscrire(new Administrateur(0, "Admin", "ReLoop", "admin@reloop.tn", "admin123", "", null));
     }
 }
-
