@@ -1,4 +1,5 @@
-module ReLoop {
+
+module git_ReLoop {
     requires javafx.controls;
     requires javafx.fxml;
     requires java.sql;
