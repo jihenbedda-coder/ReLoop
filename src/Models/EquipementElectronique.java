@@ -56,7 +56,6 @@ public class EquipementElectronique extends Objet {
     }
 
     // ---------- Getters / setters ----------
-    
 
     public String getMarque() { return marque; }
     public boolean setMarque(String marque) {
