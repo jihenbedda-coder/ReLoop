@@ -37,6 +37,17 @@ public class Annonce {
         this.typeOffre = typeOffre;
         this.objet = objet;
     }
+ // CHARGEMENT depuis la base
+    public Annonce(int idAnnonce, String titre, String description, LocalDate datePublication,
+            TypeOffre typeOffre, StatutAnnonce statut, Objet objet) {
+		 this.idAnnonce = idAnnonce;
+		 this.titre = titre;
+		 this.description = description;
+		 this.datePublication = datePublication;
+		 this.typeOffre = typeOffre;
+		 this.statut = statut;
+		 this.objet = objet;
+}
 
     // ----- Méthodes du diagramme -----
     public void publier() {
