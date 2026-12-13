@@ -23,7 +23,6 @@ public class Citoyen extends Utilisateur  {
             ajouterEcoPoints(ecoPoints);
         }
     }
-
     public void publierAnnonce(Annonce a) {
         if (a == null || mesAnnonces.contains(a)) {
             return;
