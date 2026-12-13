@@ -1,14 +1,8 @@
-/**
- * 
- */
-/**
- * 
- */
-module ReLoop {
-	requires java.sql;
-	requires javafx.controls;
-	requires javafx.fxml;
-	exports View;
-	opens View to javafx.graphics, javafx.fxml;
-	
+module git_ReLoop {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires java.sql;
+
+    opens View to javafx.graphics, javafx.fxml;
+    exports View;
 }
