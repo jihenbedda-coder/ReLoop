@@ -1,7 +1,6 @@
 package Models;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 
 public class EcoPoints {
 	private int nombrePoints;
