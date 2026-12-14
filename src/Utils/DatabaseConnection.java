@@ -19,7 +19,7 @@ public class DatabaseConnection {
                 migrer(stmt);
             }
             System.out.println(">>> BD utilisée : " + URL);
-            
+
         }
         return connection;
     }
@@ -45,7 +45,10 @@ public class DatabaseConnection {
 
         // 3. anciens types d'offre supprimés (VENTE, ECHANGE) -> DON
         st.executeUpdate("UPDATE annonces SET type_offre = 'DON' WHERE type_offre IN ('VENTE','ECHANGE')");
+
+        // 4. les annonces de recyclage n'attendent plus la modération
+        st.executeUpdate("UPDATE annonces SET statut = 'ACTIVE' WHERE type_offre = 'RECYCLAGE' AND statut = 'EN_ATTENTE'");
     }
 
-   
+
 }

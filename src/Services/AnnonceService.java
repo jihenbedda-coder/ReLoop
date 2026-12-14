@@ -21,8 +21,8 @@ public class AnnonceService {
             Annonce a = new Annonce(titre, desc, type, o);
             a.publier(); // statut EN_ATTENTE
             a.setIdCollecte(idCollecte);
-            // un don est publié directement, sans attendre la modération de l'admin
-            if (type == TypeOffre.DON) a.setStatut(StatutAnnonce.ACTIVE);
+            // don et recyclage : publiés directement, sans attendre la modération de l'admin
+            if (type == TypeOffre.DON || type == TypeOffre.RECYCLAGE) a.setStatut(StatutAnnonce.ACTIVE);
             annonces.inserer(a, c.getIdUtilisateur(), idObjet);
             return idObjet;
         });
@@ -43,7 +43,7 @@ public class AnnonceService {
     public List<Annonce> pourCitoyens() throws Exception {
         return annonces.listerAnnoncesActives().stream()
                 .filter(a -> a.getTypeOffre() == TypeOffre.REPARATION
-                          || a.getTypeOffre() == TypeOffre.RECUPERATION)
+                        || a.getTypeOffre() == TypeOffre.RECUPERATION)
                 .toList();
     }
 
