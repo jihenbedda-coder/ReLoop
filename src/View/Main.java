@@ -21,6 +21,7 @@ public class Main extends Application {
     private final AnnonceService annonces = new AnnonceService();
     private final DemandeService demandes = new DemandeService();
     private final PartenaireService partenaires = new PartenaireService();
+    private final CollecteService collectes = new CollecteService();
     private final Preferences prefs = Preferences.userNodeForPackage(Main.class);
     private Stage stage;
 
@@ -132,13 +133,15 @@ public class Main extends Application {
             pages.put("👥 Utilisateurs", () -> utilisateurs(u));
         } else if (u instanceof Citoyen c) {
             pages.put("📢 Annonces", () -> catalogue(c));
+            pages.put("📅 Collectes", () -> collectesCitoyen(c));
             pages.put("➕ Publier", () -> publier(c));
             pages.put("📥 Demandes reçues", () -> recues(c));
             pages.put("📤 Mes demandes", () -> miennes(c));
         } else if (u instanceof Association a) {
             pages.put("🎁 Dons disponibles", () -> dons(a));
+            pages.put("📅 Organiser une collecte", () -> collectesAssociation(a));
         } else if (u instanceof CentreRecyclage c) {
-            pages.put("♻ Traitements", () -> traitements(c));
+            pages.put("♻ Recyclage", () -> traitements(c));
         }
         pages.put("👤 Mon profil", () -> profil(u));
 
@@ -163,6 +166,13 @@ public class Main extends Application {
                 + a.getObjet().getEtat() + ", " + a.getObjet().getPoids() + " kg\n" + a.getDescription();
     }
 
+    private static String resumeCollecte(Collecte c) {
+        return c.getTitre() + "   •   📅 " + c.getDateCollecte() + "   •   📍 " + c.getLieu()
+                + (c.isOuverte() ? "" : "   🔒 Clôturée")
+                + "\nObjets recherchés : " + c.getObjetsRecherches()
+                + (c.getDescription() == null || c.getDescription().isBlank() ? "" : "\n" + c.getDescription());
+    }
+
     // ---------- Photos des objets (dossier "photos") ----------
     private static File photo(int idObjet) { return new File("photos", idObjet + ".img"); }
 
@@ -184,15 +194,81 @@ public class Main extends Application {
         return l;
     }
 
+    /** Annonces visibles par les citoyens : réparation et récupération uniquement. */
     private Node catalogue(Citoyen c) {
         ListView<Annonce> l = listeAnnonces();
         TextField msg = texte("Votre message");
         ComboBox<TypeDemande> type = combo(TypeDemande.values());
-        return page("Annonces actives", l, () -> l.getItems().setAll(annonces.actives()),
+        return page("Annonces actives", l, () -> l.getItems().setAll(annonces.pourCitoyens()),
                 formulaire(msg), formulaire(type), bouton("Envoyer une demande", "primary", () -> {
                     demandes.envoyer(c, choix(l), msg.getText(), type.getValue());
                     info("Demande envoyée.");
                 }));
+    }
+
+    // ---------- Collectes : côté citoyen ----------
+    private Node collectesCitoyen(Citoyen c) {
+        ListView<Collecte> l = liste(Main::resumeCollecte);
+        Action maj = () -> l.getItems().setAll(collectes.ouvertes());
+        return page("Collectes ouvertes", l, maj,
+                bouton("🎁 Faire un don", "primary", () -> donPourCollecte(c, choix(l))));
+    }
+
+    /** Formulaire de don pour une collecte. */
+    private void donPourCollecte(Citoyen c, Collecte col) throws Exception {
+        TextField nom = texte("Nom de l'objet"), poids = texte("Poids (kg)"), lieu = texte("Localisation");
+        TextArea desc = new TextArea();
+        desc.setPromptText("Description");
+        desc.setPrefRowCount(3);
+        ComboBox<EtatObjet> etat = combo(EtatObjet.values());
+        VBox box = new VBox(10,
+                new Label("Collecte : " + col.getTitre() + "  (" + col.getLieu() + ", " + col.getDateCollecte() + ")"),
+                new Label("Objets recherchés : " + col.getObjetsRecherches()),
+                nom, desc, poids, lieu, new Label("État de l'objet"), etat);
+        box.setStyle("-fx-padding:10;");
+        Dialog<ButtonType> d = new Dialog<>();
+        d.initOwner(stage);
+        d.setTitle("Faire un don");
+        d.getDialogPane().setContent(box);
+        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+        if (d.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
+        double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
+        annonces.donnerPourCollecte(c, col, desc.getText(),
+                new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
+        info("Don envoyé à l'association. Merci !");
+    }
+
+    // ---------- Collectes : côté association (formulaire + liste) ----------
+    private Node collectesAssociation(Association a) {
+        TextField nom = texte("Titre de la collecte"), lieu = texte("Lieu de la collecte");
+        TextArea desc = new TextArea();
+        desc.setPromptText("Description");
+        desc.setPrefRowCount(2);
+        TextArea cherches = new TextArea();
+        cherches.setPromptText("Objets recherchés (ex : vêtements d'hiver, meubles, ordinateurs...)");
+        cherches.setPrefRowCount(2);
+        DatePicker date = new DatePicker();
+        date.setPromptText("Date de la collecte");
+        date.setMaxWidth(Double.MAX_VALUE);
+
+        ListView<Collecte> l = liste(Main::resumeCollecte);
+        l.setPrefHeight(240);
+        Action maj = () -> l.getItems().setAll(collectes.mesCollectes(a));
+
+        VBox form = formulaire(titre("Organiser une collecte"), nom, desc, date, lieu, cherches,
+                principal("Organiser la collecte", () -> {
+                    collectes.organiser(a, nom.getText(), desc.getText(), date.getValue(),
+                            lieu.getText(), cherches.getText());
+                    info("Collecte publiée : les citoyens peuvent maintenant vous envoyer des dons.");
+                    nom.clear(); desc.clear(); lieu.clear(); cherches.clear(); date.setValue(null);
+                    maj.run();
+                }));
+        VBox mesCollectes = page("Mes collectes", l, maj,
+                bouton("Clôturer la collecte", "second", () -> { collectes.cloturer(a, choix(l)); maj.run(); }));
+
+        ScrollPane sp = new ScrollPane(new VBox(24, form, mesCollectes));
+        sp.setFitToWidth(true);
+        return sp;
     }
 
     private Node publier(Citoyen c) {
@@ -221,7 +297,8 @@ public class Main extends Application {
                 new Label("Photo de l'objet"), choisir, apercu,
                 principal("Publier", () -> {
                     double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
-                    annonces.publier(c, titre.getText(), desc.getText(), type.getValue(),
+                    TypeOffre t = type.getValue();
+                    annonces.publier(c, titre.getText(), desc.getText(), t,
                             new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
                     if (choisie[0] != null) {
                         // l'objet qui vient d'être inséré a le plus grand identifiant
@@ -229,7 +306,11 @@ public class Main extends Application {
                         Files.createDirectories(Path.of("photos"));
                         Files.copy(choisie[0].toPath(), photo(id).toPath(), StandardCopyOption.REPLACE_EXISTING);
                     }
-                    info("Annonce envoyée à la modération.");
+                    info(switch (t) {
+                        case DON -> "Don publié : il est visible par les associations.";
+                        case RECYCLAGE -> "Annonce envoyée à la modération, puis au centre de recyclage.";
+                        default -> "Annonce envoyée à la modération.";
+                    });
                     titre.clear(); nom.clear(); desc.clear(); poids.clear(); lieu.clear();
                     apercu.setImage(null); choisie[0] = null;
                 }));
@@ -270,26 +351,29 @@ public class Main extends Application {
                 bouton("Débloquer", "second", () -> { auth.bloquer(admin, choix(l).getIdUtilisateur(), false); maj.run(); }));
     }
 
+    /** Dons des citoyens : visibles uniquement par les associations. */
     private Node dons(Association a) {
         ListView<Annonce> l = listeAnnonces();
-        Action maj = () -> l.getItems().setAll(annonces.actives().stream()
-                .filter(n -> n.getTypeOffre() == TypeOffre.DON && n.getObjet().isDisponible()).toList());
-        return page("Dons disponibles", l, maj, bouton("Recevoir ce don", "primary", () -> {
-            Annonce n = choix(l);
-            partenaires.recevoirDon(a, n.getObjet(), n.getCitoyen().getIdUtilisateur());
-            info("Don reçu, merci !");
-            maj.run();
-        }));
+        Action maj = () -> l.getItems().setAll(annonces.dons(a));
+        return page("Dons disponibles", l, maj,
+                bouton("Accepter le don", "primary", () -> {
+                    partenaires.recevoirDon(a, choix(l));
+                    info("Don reçu, merci !");
+                    maj.run();
+                }),
+                bouton("Refuser", "second", () -> {
+                    partenaires.refuserDon(a, choix(l));
+                    maj.run();
+                }));
     }
 
+    /** Annonces de recyclage : visibles uniquement par le centre de recyclage. */
     private Node traitements(CentreRecyclage c) {
-        ListView<Objet> l = liste(o -> o.getNom() + "   •   " + o.getPoids() + " kg\n"
-                + (o.isDisponible() ? "À accepter" : "Déjà pris en charge"));
-        Action maj = () -> l.getItems().setAll(new ObjetDAO().listerTous().stream()
-                .filter(o -> o.getEtat() == EtatObjet.MAUVAIS).toList());
-        return page("Objets à recycler", l, maj,
-                bouton("Accepter", "primary", () -> { partenaires.accepterObjet(c, choix(l)); maj.run(); }),
-                bouton("Marquer recyclé", "second", () -> { partenaires.recycler(c, choix(l)); info("Objet recyclé."); maj.run(); }));
+        ListView<Annonce> l = listeAnnonces();
+        Action maj = () -> l.getItems().setAll(annonces.recyclage());
+        return page("Annonces de recyclage", l, maj,
+                bouton("Accepter", "primary", () -> { partenaires.accepterObjet(c, choix(l).getObjet()); maj.run(); }),
+                bouton("Marquer recyclé", "second", () -> { partenaires.recycler(c, choix(l).getObjet()); info("Objet recyclé."); maj.run(); }));
     }
 
     private Node profil(Utilisateur u) {

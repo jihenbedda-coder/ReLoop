@@ -2,7 +2,7 @@ package Models;
 
 public enum TypeOffre {
     DON,
-    VENTE,
-    ECHANGE,
-    REPARATION
+    REPARATION,
+    RECYCLAGE,
+    RECUPERATION
 }

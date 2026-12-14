@@ -13,8 +13,8 @@ public class AnnonceDAO {
     private final ObjetDAO objetDAO = new ObjetDAO();
 
     public int inserer(Annonce a, int idCitoyen, int idObjet) throws SQLException {
-        String sql = "INSERT INTO annonces (titre, description, date_publication, type_offre, statut, id_citoyen, id_objet) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO annonces (titre, description, date_publication, type_offre, statut, id_citoyen, id_objet, id_collecte) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         Connection conn = DatabaseConnection.getConnection();
 
         try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -26,6 +26,8 @@ public class AnnonceDAO {
             ps.setString(5, a.consulterStatut().name());
             ps.setInt(6, idCitoyen);
             ps.setInt(7, idObjet);
+            if (a.getIdCollecte() != null) ps.setInt(8, a.getIdCollecte());
+            else ps.setNull(8, Types.INTEGER);
             ps.executeUpdate();
 
             try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -115,6 +117,9 @@ public class AnnonceDAO {
             Utilisateur m = utilisateurDAO.trouverParId(idMod);
             if (m instanceof Administrateur admin) a.setModerateur(admin);
         }
+
+        int idCol = rs.getInt("id_collecte");
+        if (!rs.wasNull()) a.setIdCollecte(idCol);
         return a;
     }
 }

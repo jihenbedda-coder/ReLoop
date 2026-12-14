@@ -24,6 +24,7 @@ public class Annonce {
     private Citoyen citoyen;              // publie (1), fixé par publierAnnonce
     private final Objet objet;            // l'objet concerné (1)
     private Administrateur moderateur;    // modère (0..1)
+    private Integer idCollecte;           // 0..1 : collecte à laquelle ce don est destiné
 
     // ----- Constructeur -----
     public Annonce(String titre, String description, TypeOffre typeOffre, Objet objet) {
@@ -127,6 +128,8 @@ public class Annonce {
     public Objet getObjet() { return objet; }
     public Administrateur getModerateur() { return moderateur; }
     public void setModerateur(Administrateur moderateur) { this.moderateur = moderateur; }
+    public Integer getIdCollecte() { return idCollecte; }
+    public void setIdCollecte(Integer idCollecte) { this.idCollecte = idCollecte; }
 
     @Override
     public String toString() {
