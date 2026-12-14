@@ -11,6 +11,9 @@ public class DemandeService {
     public void envoyer(Citoyen c, Annonce a, String message, TypeDemande type) throws Exception {
         if (a == null || type == null) throw new IllegalArgumentException("Choisissez une annonce et un type.");
         if (a.consulterStatut() != StatutAnnonce.ACTIVE) throw new IllegalStateException("Annonce non active.");
+        // dons et recyclage : réservés aux partenaires (association / centre de recyclage)
+        if (a.getTypeOffre() == TypeOffre.DON || a.getTypeOffre() == TypeOffre.RECYCLAGE)
+            throw new IllegalStateException("Cette annonce est réservée aux partenaires.");
         if (a.getCitoyen().getIdUtilisateur() == c.getIdUtilisateur())
             throw new IllegalStateException("C'est votre propre annonce.");
         for (Demande d : demandes.listerParAnnonce(a.getIdAnnonce()))
@@ -46,4 +49,3 @@ public class DemandeService {
         });
     }
 }
-
