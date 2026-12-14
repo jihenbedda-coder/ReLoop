@@ -242,23 +242,38 @@ public class Main extends Application {
             choisie[0] = f;
             apercu.setImage(new Image(f.toURI().toString(), 220, 130, true, true));
         });
-        VBox box = new VBox(10,
-                new Label("Collecte : " + col.getTitre() + "  (" + col.getLieu() + ", " + col.getDateCollecte() + ")"),
-                new Label("Objets recherchés : " + col.getObjetsRecherches()),
+        photoBtn.setCursor(javafx.scene.Cursor.HAND);
+        Label infos = new Label(col.getTitre() + "  •  " + col.getLieu() + "  •  " + col.getDateCollecte()
+                + "\nObjets recherchés : " + col.getObjetsRecherches());
+        infos.setWrapText(true);
+        VBox box = formulaire(titre("Faire un don"), infos,
                 nom, desc, poids, lieu, new Label("État de l'objet"), etat,
                 new Label("Photo de l'objet"), photoBtn, apercu);
-        box.setStyle("-fx-padding:10;");
-        Dialog<ButtonType> d = new Dialog<>();
-        d.initOwner(stage);
-        d.setTitle("Faire un don");
-        d.getDialogPane().setContent(box);
-        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        if (d.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
-        double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
-        int idObjet = annonces.donnerPourCollecte(c, col, desc.getText(),
-                new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
-        if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
-        info("Don envoyé à l'association, avec sa photo. Merci !");
+        box.setPrefWidth(440);
+        apercu.managedProperty().bind(apercu.imageProperty().isNotNull());
+        ScrollPane sp = new ScrollPane(box);
+        sp.setFitToWidth(true);
+        sp.setPrefViewportHeight(520);
+
+        Dialog<ButtonType> d = dialogue(sp, ButtonType.CANCEL, ButtonType.OK);
+        Button envoyer = (Button) d.getDialogPane().lookupButton(ButtonType.OK);
+        envoyer.setText("Envoyer le don");
+        // en cas d'erreur, la fenêtre reste ouverte et la saisie est conservée
+        envoyer.addEventFilter(javafx.event.ActionEvent.ACTION, ev -> {
+            try {
+                double kg;
+                try { kg = Double.parseDouble(poids.getText().trim().replace(',', '.')); }
+                catch (NumberFormatException x) { throw new IllegalArgumentException("Saisissez le poids en kg (ex : 2,5)."); }
+                int idObjet = annonces.donnerPourCollecte(c, col, desc.getText(),
+                        new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
+                if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
+            } catch (Exception ex) {
+                erreur(ex.getMessage());
+                ev.consume();
+            }
+        });
+        if (d.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK)
+            info("Don envoyé à l'association. Merci !");
     }
 
     // ---------- Collectes : côté association (formulaire + liste) ----------

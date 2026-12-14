@@ -7,6 +7,8 @@ import javafx.scene.image.*;
 import javafx.scene.layout.*;
 import javafx.scene.shape.*;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+import javafx.stage.Window;
 import java.util.List;
 import java.util.function.Function;
 
@@ -19,9 +21,40 @@ final class Ui {
 
     static void essayer(Action a) {
         try { a.run(); }
-        catch (Exception e) { new Alert(Alert.AlertType.ERROR, e.getMessage()).showAndWait(); }
+        catch (Exception e) { erreur(e.getMessage()); }
     }
-    static void info(String m) { new Alert(Alert.AlertType.INFORMATION, m).showAndWait(); }
+    static void info(String m) { message("🍃", "C'est fait", m); }
+    static void erreur(String m) { message("⚠", "Attention", m); }
+
+    private static void message(String icone, String t, String m) {
+        Label i = css(new Label(icone), "dialog-icon");
+        Label texte = new Label(m);
+        texte.setWrapText(true);
+        texte.setMaxWidth(320);
+        VBox v = new VBox(10, i, css(new Label(t), "dialog-title"), texte);
+        v.setAlignment(Pos.CENTER);
+        dialogue(v, ButtonType.OK).showAndWait();
+    }
+
+    /** Boîte de dialogue à la charte ReLoop (arrondie, sans barre Windows). */
+    static Dialog<ButtonType> dialogue(Node contenu, ButtonType... boutons) {
+        Dialog<ButtonType> d = new Dialog<>();
+        Window.getWindows().stream().filter(Window::isFocused).findFirst().ifPresent(d::initOwner);
+        d.initStyle(StageStyle.TRANSPARENT);
+        DialogPane p = d.getDialogPane();
+        p.getStylesheets().add(Ui.class.getResource("/ressources/style.css").toExternalForm());
+        p.getStyleClass().add("reloop-dialog");
+        p.setContent(contenu);
+        p.getButtonTypes().setAll(boutons);
+        for (ButtonType type : boutons) {
+            Node b = p.lookupButton(type);
+            b.getStyleClass().add(type == ButtonType.CANCEL ? "second" : "primary");
+            b.setCursor(Cursor.HAND);
+            if (type == ButtonType.CANCEL) ((Button) b).setText("Annuler");
+        }
+        p.getScene().setFill(javafx.scene.paint.Color.TRANSPARENT);
+        return d;
+    }
 
     static Button bouton(String t, String style, Action a) {
         Button b = css(new Button(t), style);
