@@ -20,7 +20,7 @@
 /**ajout opacity**/
 .combo-box-popup .list-view{-fx-background-color:#f8f5ee;-fx-border-color:#d6d0c3;-fx-border-radius:14;-fx-background-radius:14;-fx-effect:dropshadow(three-pass-box,rgba(0,0,0,0.15),10,0,0,4);}
 .combo-box-popup .list-view .list-cell{-fx-background-color:#f8f5ee;-fx-text-fill:#2c4f3b;-fx-padding:8 14 8 14;}
-.combo-box-popup .list-view .list-cell:hover,.combo-box-popup .list-view .list-cell:selected{-fx-background-color:#dde3d3;-fx-text-fill:#2c4f3b;-fx-font-weight:bold;} 
+.combo-box-popup .list-view .list-cell:hover,.combo-box-popup .list-view .list-cell:selected{-fx-background-color:#dde3d3;-fx-text-fill:#2c4f3b;-fx-font-weight:bold;}
 
 /** zones de texte et calendrier **/
 .form>.text-area .scroll-pane,.form>.text-area .content{-fx-background-color:transparent;}
