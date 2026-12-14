@@ -341,7 +341,7 @@ public class Main extends Application {
                     if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
                     info(switch (t) {
                         case DON -> "Don publié : il est visible par les associations.";
-                        case RECYCLAGE -> "Annonce envoyée à la modération, puis au centre de recyclage.";
+                        case RECYCLAGE -> "Annonce envoyée au centre de recyclage.";
                         default -> "Annonce envoyée à la modération.";
                     });
                     titre.clear(); nom.clear(); desc.clear(); poids.clear(); lieu.clear();
@@ -418,25 +418,7 @@ public class Main extends Application {
             Citoyen c = (Citoyen) new UtilisateurDAO().trouverParId(u.getIdUtilisateur());
             v.getChildren().add(titre(Icones.FEUILLE + " " + c.getEcoPoints() + " EcoPoints"));
         });
-        essayer(() -> v.getChildren().add(blocImpact(u)));
         return v;
-    }
-
-    /** Impact environnemental : personnel, ou global pour l'administrateur. */
-    private Node blocImpact(Utilisateur u) throws Exception {
-        boolean global = u instanceof Administrateur;
-        ImpactDAO dao = new ImpactDAO();
-        Impact i = global ? dao.global() : dao.parUtilisateur(u.getIdUtilisateur());
-        Label formules = new Label("Déchets évités = somme des poids (kg)\nCO2 évité = déchets évités × "
-                + Impact.CO2_PAR_KG + " (estimation)");
-        formules.setStyle("-fx-font-size:11px;-fx-opacity:0.7;");
-        return new VBox(8,
-                titre(Icones.IMPACT + (global ? " Impact global ReLoop" : " Mon impact")),
-                new Label(Icones.DON + "  Objets réutilisés : " + i.getNombreObjetsReutilises()),
-                new Label(Icones.RECYCLAGE + "  Objets recyclés : " + i.getNombreObjetsRecycles()),
-                new Label(String.format("%s  Déchets évités : %.1f kg", Icones.HERBE, i.calculerDechetsEvites())),
-                new Label(String.format("%s  CO2 évité : %.1f kg", Icones.FEUILLE, i.calculerCO2Evite())),
-                formules);
     }
 
     public static void main(String[] args) { launch(args); }
