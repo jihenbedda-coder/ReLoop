@@ -9,29 +9,31 @@ public class AnnonceService {
     private final ObjetDAO objets = new ObjetDAO();
     private final CollecteDAO collectes = new CollecteDAO();
 
-    public void publier(Citoyen c, String titre, String desc, TypeOffre type, Objet o) throws Exception {
-        publier(c, titre, desc, type, o, null);
+    /** Publie l'annonce et renvoie l'identifiant de l'objet créé (sert à enregistrer sa photo). */
+    public int publier(Citoyen c, String titre, String desc, TypeOffre type, Objet o) throws Exception {
+        return publier(c, titre, desc, type, o, null);
     }
 
-    private void publier(Citoyen c, String titre, String desc, TypeOffre type, Objet o, Integer idCollecte) throws Exception {
+    private int publier(Citoyen c, String titre, String desc, TypeOffre type, Objet o, Integer idCollecte) throws Exception {
         if (titre.isBlank() || type == null) throw new IllegalArgumentException("Titre et type obligatoires.");
-        Tx.run(x -> {
+        return Tx.run(x -> {
             int idObjet = objets.inserer(o);
             Annonce a = new Annonce(titre, desc, type, o);
             a.publier(); // statut EN_ATTENTE
             a.setIdCollecte(idCollecte);
             // un don est publié directement, sans attendre la modération de l'admin
             if (type == TypeOffre.DON) a.setStatut(StatutAnnonce.ACTIVE);
-            return annonces.inserer(a, c.getIdUtilisateur(), idObjet);
+            annonces.inserer(a, c.getIdUtilisateur(), idObjet);
+            return idObjet;
         });
     }
 
     /** Un citoyen envoie un don pour une collecte ouverte (visible seulement par l'association organisatrice). */
-    public void donnerPourCollecte(Citoyen c, Collecte col, String desc, Objet o) throws Exception {
+    public int donnerPourCollecte(Citoyen c, Collecte col, String desc, Objet o) throws Exception {
         if (col == null) throw new IllegalArgumentException("Choisissez une collecte.");
         Collecte fraiche = collectes.trouverParId(col.getIdCollecte());
         if (fraiche == null || !fraiche.isOuverte()) throw new IllegalStateException("Cette collecte est clôturée.");
-        publier(c, "Don pour : " + col.getTitre(), desc, TypeOffre.DON, o, col.getIdCollecte());
+        return publier(c, "Don pour : " + col.getTitre(), desc, TypeOffre.DON, o, col.getIdCollecte());
     }
 
     public List<Annonce> actives() throws Exception { return annonces.listerAnnoncesActives(); }

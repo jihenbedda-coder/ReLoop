@@ -176,6 +176,12 @@ public class Main extends Application {
     // ---------- Photos des objets (dossier "photos") ----------
     private static File photo(int idObjet) { return new File("photos", idObjet + ".img"); }
 
+    /** Copie la photo choisie dans le dossier "photos" sous l'identifiant de l'objet. */
+    private static void enregistrerPhoto(File source, int idObjet) throws java.io.IOException {
+        Files.createDirectories(Path.of("photos"));
+        Files.copy(source.toPath(), photo(idObjet).toPath(), StandardCopyOption.REPLACE_EXISTING);
+    }
+
     private static ListView<Annonce> listeAnnonces() {
         ListView<Annonce> l = liste(Main::resume);
         l.setCellFactory(v -> new ListCell<Annonce>() {
@@ -221,10 +227,26 @@ public class Main extends Application {
         desc.setPromptText("Description");
         desc.setPrefRowCount(3);
         ComboBox<EtatObjet> etat = combo(EtatObjet.values());
+        File[] choisie = new File[1];
+        ImageView apercu = new ImageView();
+        apercu.setFitWidth(220);
+        apercu.setFitHeight(130);
+        apercu.setPreserveRatio(true);
+        Button photoBtn = new Button("📷 Ajouter une photo");
+        photoBtn.getStyleClass().add("second");
+        photoBtn.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"));
+            File f = fc.showOpenDialog(photoBtn.getScene().getWindow());
+            if (f == null) return;
+            choisie[0] = f;
+            apercu.setImage(new Image(f.toURI().toString(), 220, 130, true, true));
+        });
         VBox box = new VBox(10,
                 new Label("Collecte : " + col.getTitre() + "  (" + col.getLieu() + ", " + col.getDateCollecte() + ")"),
                 new Label("Objets recherchés : " + col.getObjetsRecherches()),
-                nom, desc, poids, lieu, new Label("État de l'objet"), etat);
+                nom, desc, poids, lieu, new Label("État de l'objet"), etat,
+                new Label("Photo de l'objet"), photoBtn, apercu);
         box.setStyle("-fx-padding:10;");
         Dialog<ButtonType> d = new Dialog<>();
         d.initOwner(stage);
@@ -233,9 +255,10 @@ public class Main extends Application {
         d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
         if (d.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) return;
         double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
-        annonces.donnerPourCollecte(c, col, desc.getText(),
+        int idObjet = annonces.donnerPourCollecte(c, col, desc.getText(),
                 new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
-        info("Don envoyé à l'association. Merci !");
+        if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
+        info("Don envoyé à l'association, avec sa photo. Merci !");
     }
 
     // ---------- Collectes : côté association (formulaire + liste) ----------
@@ -298,14 +321,9 @@ public class Main extends Application {
                 principal("Publier", () -> {
                     double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
                     TypeOffre t = type.getValue();
-                    annonces.publier(c, titre.getText(), desc.getText(), t,
+                    int idObjet = annonces.publier(c, titre.getText(), desc.getText(), t,
                             new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
-                    if (choisie[0] != null) {
-                        // l'objet qui vient d'être inséré a le plus grand identifiant
-                        int id = new ObjetDAO().listerTous().stream().mapToInt(Objet::getIdObjet).max().orElseThrow();
-                        Files.createDirectories(Path.of("photos"));
-                        Files.copy(choisie[0].toPath(), photo(id).toPath(), StandardCopyOption.REPLACE_EXISTING);
-                    }
+                    if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
                     info(switch (t) {
                         case DON -> "Don publié : il est visible par les associations.";
                         case RECYCLAGE -> "Annonce envoyée à la modération, puis au centre de recyclage.";
