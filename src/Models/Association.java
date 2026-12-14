@@ -11,8 +11,8 @@ public class Association extends Partenaire implements Traitable {
     private final ArrayList<Don> dons = new ArrayList<>();
 
     public Association(int idUtilisateur, String nom, String prenom, String email,
-                       String motDePasse, String telephone, Adresse adresse,
-                       String nomOrganisation, Adresse adresseOrganisation,
+                       String motDePasse, String telephone, String adresse,
+                       String nomOrganisation, String adresseOrganisation,
                        String domaineActivite, String domaineSocial,
                        int nombreBeneficiaires) throws Exception {
         super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse,
@@ -23,9 +23,9 @@ public class Association extends Partenaire implements Traitable {
 
     // CHARGEMENT depuis la base
     public Association(int idUtilisateur, String nom, String prenom, String email,
-                       String motDePasseHash, String telephone, Adresse adresse,
+                       String motDePasseHash, String telephone, String adresse,
                        boolean compteBloque, String nomOrganisation,
-                       Adresse adresseOrganisation, String domaineActivite,
+                       String adresseOrganisation, String domaineActivite,
                        String domaineSocial, int nombreBeneficiaires) {
         super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse,
               compteBloque, nomOrganisation, adresseOrganisation, domaineActivite);

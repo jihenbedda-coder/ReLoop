@@ -7,8 +7,11 @@ import javafx.application.Application;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.*;
+import javafx.scene.image.*;
 import javafx.scene.layout.*;
 import javafx.stage.*;
+import java.io.File;
+import java.nio.file.*;
 import java.util.*;
 import java.util.prefs.Preferences;
 import static View.Ui.*;
@@ -100,7 +103,7 @@ public class Main extends Application {
             if (role.getValue().equals("Association") && domaine.getText().isBlank())
                 throw new IllegalArgumentException("Saisissez le domaine d'activité.");
             String m = email.getText().trim(), pw = mdp.getText();
-            Adresse ad = new Adresse("", "", ville.getValue(), "Tunisie");
+            String ad = ville.getValue();
             Utilisateur u = switch (role.getValue()) {
                 case "Association" -> new Association(0, n, pr, m, pw, t, ad, org.getText(), ad,
                         domaine.getText(), x.getText(), Integer.parseInt(y.getText().trim()));
@@ -160,8 +163,29 @@ public class Main extends Application {
                 + a.getObjet().getEtat() + ", " + a.getObjet().getPoids() + " kg\n" + a.getDescription();
     }
 
-    private Node catalogue(Citoyen c) {
+    // ---------- Photos des objets (dossier "photos") ----------
+    private static File photo(int idObjet) { return new File("photos", idObjet + ".img"); }
+
+    private static ListView<Annonce> listeAnnonces() {
         ListView<Annonce> l = liste(Main::resume);
+        l.setCellFactory(v -> new ListCell<Annonce>() {
+            @Override protected void updateItem(Annonce a, boolean vide) {
+                super.updateItem(a, vide);
+                if (vide || a == null) { setGraphic(null); return; }
+                Label c = css(new Label(resume(a)), "item");
+                c.setWrapText(true);
+                c.prefWidthProperty().bind(l.widthProperty().subtract(30));
+                File f = photo(a.getObjet().getIdObjet());
+                if (f.exists()) c.setGraphic(new ImageView(new Image(f.toURI().toString(), 90, 90, true, true)));
+                c.setGraphicTextGap(14);
+                setGraphic(c);
+            }
+        });
+        return l;
+    }
+
+    private Node catalogue(Citoyen c) {
+        ListView<Annonce> l = listeAnnonces();
         TextField msg = texte("Votre message");
         ComboBox<TypeDemande> type = combo(TypeDemande.values());
         return page("Annonces actives", l, () -> l.getItems().setAll(annonces.actives()),
@@ -179,15 +203,39 @@ public class Main extends Application {
         desc.setPrefRowCount(3);
         ComboBox<TypeOffre> type = combo(TypeOffre.values());
         ComboBox<EtatObjet> etat = combo(EtatObjet.values());
-        return formulaire(titre("Publier une annonce"), titre, nom, desc, poids, lieu,
+        File[] choisie = new File[1];
+        ImageView apercu = new ImageView();
+        apercu.setFitWidth(220);
+        apercu.setFitHeight(130);
+        apercu.setPreserveRatio(true);
+        Button choisir = bouton("📷 Choisir une photo", "second", () -> {
+            FileChooser fc = new FileChooser();
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"));
+            File f = fc.showOpenDialog(stage);
+            if (f == null) return;
+            choisie[0] = f;
+            apercu.setImage(new Image(f.toURI().toString()));
+        });
+        VBox form = formulaire(titre("Publier une annonce"), titre, nom, desc, poids, lieu,
                 new Label("Type d'offre"), type, new Label("État de l'objet"), etat,
+                new Label("Photo de l'objet"), choisir, apercu,
                 principal("Publier", () -> {
                     double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
                     annonces.publier(c, titre.getText(), desc.getText(), type.getValue(),
                             new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
+                    if (choisie[0] != null) {
+                        // l'objet qui vient d'être inséré a le plus grand identifiant
+                        int id = new ObjetDAO().listerTous().stream().mapToInt(Objet::getIdObjet).max().orElseThrow();
+                        Files.createDirectories(Path.of("photos"));
+                        Files.copy(choisie[0].toPath(), photo(id).toPath(), StandardCopyOption.REPLACE_EXISTING);
+                    }
                     info("Annonce envoyée à la modération.");
                     titre.clear(); nom.clear(); desc.clear(); poids.clear(); lieu.clear();
+                    apercu.setImage(null); choisie[0] = null;
                 }));
+        ScrollPane sp = new ScrollPane(form);
+        sp.setFitToWidth(true);
+        return sp;
     }
 
     private Node recues(Citoyen c) {
@@ -206,7 +254,7 @@ public class Main extends Application {
     }
 
     private Node moderation(Utilisateur admin) {
-        ListView<Annonce> l = liste(Main::resume);
+        ListView<Annonce> l = listeAnnonces();
         Action maj = () -> l.getItems().setAll(annonces.enAttente());
         return page("Modération des annonces", l, maj,
                 bouton("Accepter", "primary", () -> { annonces.moderer(admin, choix(l), true); maj.run(); }),
@@ -223,7 +271,7 @@ public class Main extends Application {
     }
 
     private Node dons(Association a) {
-        ListView<Annonce> l = liste(Main::resume);
+        ListView<Annonce> l = listeAnnonces();
         Action maj = () -> l.getItems().setAll(annonces.actives().stream()
                 .filter(n -> n.getTypeOffre() == TypeOffre.DON && n.getObjet().isDisponible()).toList());
         return page("Dons disponibles", l, maj, bouton("Recevoir ce don", "primary", () -> {
@@ -248,7 +296,7 @@ public class Main extends Application {
         VBox v = formulaire(titre("Mon profil"), new Label("👤  " + u.getPrenom() + " " + u.getNom()),
                 new Label("✉  " + u.getEmail()),
                 new Label("📞  " + u.getTelephone()));
-        if (u.getAdresse() != null) v.getChildren().add(new Label("📍  " + u.getAdresse().getVille()));
+        if (u.getAdresse() != null) v.getChildren().add(new Label("📍  " + u.getAdresse()));
         if (u instanceof Citoyen) essayer(() -> {
             Citoyen c = (Citoyen) new UtilisateurDAO().trouverParId(u.getIdUtilisateur());
             v.getChildren().add(titre("🍃 " + c.getEcoPoints() + " EcoPoints"));
@@ -258,4 +306,3 @@ public class Main extends Application {
 
     public static void main(String[] args) { launch(args); }
 }
-

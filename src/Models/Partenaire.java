@@ -5,14 +5,14 @@ import java.util.ArrayList;
 public abstract class Partenaire extends Utilisateur {
 
     protected String nomOrganisation;
-    protected Adresse adresseOrganisation;
+    protected String adresseOrganisation;
     protected String domaineActivite;
 
     private final ArrayList<Demande> demandes = new ArrayList<>();
 
     public Partenaire(int idUtilisateur, String nom, String prenom, String email,
-                      String motDePasse, String telephone, Adresse adresse,
-                      String nomOrganisation, Adresse adresseOrganisation,
+                      String motDePasse, String telephone, String adresse,
+                      String nomOrganisation, String adresseOrganisation,
                       String domaineActivite) throws Exception {
         super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse);
         this.nomOrganisation = nomOrganisation;
@@ -22,9 +22,9 @@ public abstract class Partenaire extends Utilisateur {
 
     // CHARGEMENT depuis la base
     public Partenaire(int idUtilisateur, String nom, String prenom, String email,
-                      String motDePasseHash, String telephone, Adresse adresse,
+                      String motDePasseHash, String telephone, String adresse,
                       boolean compteBloque, String nomOrganisation,
-                      Adresse adresseOrganisation, String domaineActivite) {
+                      String adresseOrganisation, String domaineActivite) {
         super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse, compteBloque);
         this.nomOrganisation = nomOrganisation;
         this.adresseOrganisation = adresseOrganisation;
@@ -50,11 +50,11 @@ public abstract class Partenaire extends Utilisateur {
         this.nomOrganisation = nomOrganisation;
     }
 
-    public Adresse getAdresseOrganisation() {
+    public String getAdresseOrganisation() {
         return adresseOrganisation;
     }
 
-    public void setAdresseOrganisation(Adresse adresseOrganisation) {
+    public void setAdresseOrganisation(String adresseOrganisation) {
         this.adresseOrganisation = adresseOrganisation;
     }
 
@@ -66,3 +66,4 @@ public abstract class Partenaire extends Utilisateur {
         this.domaineActivite = domaineActivite;
     }
 }
+

@@ -5,13 +5,13 @@ import java.util.ArrayList;
 public class Administrateur  extends Utilisateur{
 
 	public Administrateur(int idUtilisateur, String nom, String prenom, String email, String motDePasse,
-			String telephone, Adresse adresse) throws Exception {
+			String telephone, String adresse) throws Exception {
 		super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse);
 		
 	}
 	 // CHARGEMENT depuis la base
     public Administrateur(int idUtilisateur, String nom, String prenom, String email,
-                          String motDePasseHash, String telephone, Adresse adresse,
+                          String motDePasseHash, String telephone, String adresse,
                           boolean compteBloque) {
         super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse, compteBloque);
     }
