@@ -10,13 +10,13 @@ public class Citoyen extends Utilisateur  {
     private final Impact impact = new Impact();
 
     public Citoyen(int idUtilisateur, String nom, String prenom, String email, String motDePasse,
-                   String telephone, Adresse adresse) throws Exception {
+                   String telephone, String adresse) throws Exception {
         super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse);
     }
 
     // CHARGEMENT depuis la base
     public Citoyen(int idUtilisateur, String nom, String prenom, String email,
-                   String motDePasseHash, String telephone, Adresse adresse,
+                   String motDePasseHash, String telephone, String adresse,
                    boolean compteBloque, int ecoPoints) {
         super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse, compteBloque);
         if (ecoPoints > 0) {
@@ -84,4 +84,5 @@ public class Citoyen extends Utilisateur  {
         return impact;
     }
 }
+
 

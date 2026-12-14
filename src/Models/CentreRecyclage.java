@@ -10,8 +10,8 @@ public class CentreRecyclage extends Partenaire implements Traitable {
     private final ArrayList<Traitement> traitements = new ArrayList<>();
 
     public CentreRecyclage(int idUtilisateur, String nom, String prenom, String email,
-                           String motDePasse, String telephone, Adresse adresse,
-                           String nomOrganisation, Adresse adresseOrganisation,
+                           String motDePasse, String telephone, String adresse,
+                           String nomOrganisation, String adresseOrganisation,
                            String domaineActivite, double capaciteTraitement,
                            String horaires) throws Exception {
         super(idUtilisateur, nom, prenom, email, motDePasse, telephone, adresse,
@@ -22,9 +22,9 @@ public class CentreRecyclage extends Partenaire implements Traitable {
 
     // CHARGEMENT depuis la base
     public CentreRecyclage(int idUtilisateur, String nom, String prenom, String email,
-                           String motDePasseHash, String telephone, Adresse adresse,
+                           String motDePasseHash, String telephone, String adresse,
                            boolean compteBloque, String nomOrganisation,
-                           Adresse adresseOrganisation, String domaineActivite,
+                           String adresseOrganisation, String domaineActivite,
                            double capaciteTraitement, String horaires) {
         super(idUtilisateur, nom, prenom, email, motDePasseHash, telephone, adresse,
               compteBloque, nomOrganisation, adresseOrganisation, domaineActivite);

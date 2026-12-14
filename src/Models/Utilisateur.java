@@ -7,7 +7,7 @@ public abstract class Utilisateur {
 	    protected String email;
 	    protected String motDePasseHash;
 	    protected String telephone;
-	    protected Adresse adresse;
+	    protected String adresse;
 	    protected boolean compteBloque;
 		public String getNom() {
 			return nom;
@@ -39,10 +39,10 @@ public abstract class Utilisateur {
 		public void setTelephone(String telephone) {
 			this.telephone = telephone;
 		}
-		public Adresse getAdresse() {
+		public String getAdresse() {
 			return adresse;
 		}
-		public void setAdresse(Adresse adresse) {
+		public void setAdresse(String adresse) {
 			this.adresse = adresse;
 		}
 		public int getIdUtilisateur() {
@@ -56,7 +56,7 @@ public abstract class Utilisateur {
 			this.compteBloque = compteBloque;
 		}
 		public Utilisateur(int idUtilisateur, String nom, String prenom, String email, String motDePasse, String telephone,
-				Adresse adresse)  throws Exception {
+				String adresse)  throws Exception {
 			
 			this.idUtilisateur = idUtilisateur;
 			this.nom = nom;
@@ -69,7 +69,7 @@ public abstract class Utilisateur {
 		}
 		 // Constructeur 2 : CHARGEMENT depuis la base (le hash est déjà haché, on ne le re-hache pas)
 	    public Utilisateur(int idUtilisateur, String nom, String prenom, String email,
-	                       String motDePasseHash, String telephone, Adresse adresse,
+	                       String motDePasseHash, String telephone, String adresse,
 	                       boolean compteBloque) {
 	        this.idUtilisateur = idUtilisateur;
 	        this.nom = nom;
@@ -112,5 +112,5 @@ public abstract class Utilisateur {
 	    	
 	    }
 }
-    
+     
 

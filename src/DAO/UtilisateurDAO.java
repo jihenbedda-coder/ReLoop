@@ -8,14 +8,14 @@ import java.util.ArrayList;
 
 public class UtilisateurDAO {
 	
-	private final AdresseDAO adresseDAO = new AdresseDAO();
+	
 
     public int inserer(Utilisateur u) throws SQLException {
         Connection conn = DatabaseConnection.getConnection();
-        int idAdresse = adresseDAO.inserer(u.getAdresse());
+        
         String role = determinerRole(u);
 
-        String sqlUser = "INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe_hash, telephone, id_adresse, compte_bloque, role) "
+        String sqlUser = "INSERT INTO utilisateurs (nom, prenom, email, mot_de_passe_hash, telephone, adresse, compte_bloque, role) "
                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         int idGenere = -1;
@@ -26,8 +26,7 @@ public class UtilisateurDAO {
             ps.setString(3, u.getEmail());
             ps.setString(4, u.getMotDePasse()); // Adaptez le getter si nommé getMotDePasse()
             ps.setString(5, u.getTelephone());
-            if (idAdresse != -1) ps.setInt(6, idAdresse);
-            else ps.setNull(6, Types.INTEGER);
+            ps.setString(6, u.getAdresse());
             ps.setInt(7, u.isCompteBloque() ? 1 : 0);
             ps.setString(8, role);
             ps.executeUpdate();
@@ -50,13 +49,12 @@ public class UtilisateurDAO {
                 ps.executeUpdate();
             }
         } else if (u instanceof Partenaire p) {
-            int idAdresseOrg = adresseDAO.inserer(p.getAdresseOrganisation());
-            String sqlPart = "INSERT INTO partenaires (id_utilisateur, nom_organisation, id_adresse_org, domaine_activite) VALUES (?, ?, ?, ?)";
+            
+            String sqlPart = "INSERT INTO partenaires (id_utilisateur, nom_organisation, adresse_org, domaine_activite) VALUES (?, ?, ?, ?)";
             try (PreparedStatement ps = conn.prepareStatement(sqlPart)) {
                 ps.setInt(1, idGenere);
                 ps.setString(2, p.getNomOrganisation());
-                if (idAdresseOrg != -1) ps.setInt(3, idAdresseOrg);
-                else ps.setNull(3, Types.INTEGER);
+                ps.setString(3, p.getAdresseOrganisation());
                 ps.setString(4, p.getDomaineActivite());
                 ps.executeUpdate();
             }
@@ -164,8 +162,7 @@ public class UtilisateurDAO {
         String email = rs.getString("email");
         String hash = rs.getString("mot_de_passe_hash");
         String tel = rs.getString("telephone");
-        int idAddr = rs.getInt("id_adresse");
-        Adresse adresse = rs.wasNull() ? null : adresseDAO.trouverParId(idAddr);
+        String adresse = rs.getString("adresse");
         boolean bloque = rs.getInt("compte_bloque") == 1;
         String role = rs.getString("role");
 
@@ -186,14 +183,13 @@ public class UtilisateurDAO {
                 return new Citoyen(id, nom, prenom, email, hash, tel, adresse, bloque, ecoPoints);
 
             case "ASSOCIATION":
-                String sqlA = "SELECT p.nom_organisation, p.id_adresse_org, p.domaine_activite, a.domaine_social, a.nombre_beneficiaires "
+                String sqlA = "SELECT p.nom_organisation, p.adresse_org, p.domaine_activite, a.domaine_social, a.nombre_beneficiaires "
                             + "FROM partenaires p JOIN associations a ON p.id_utilisateur = a.id_utilisateur WHERE p.id_utilisateur = ?";
                 try (PreparedStatement ps = conn.prepareStatement(sqlA)) {
                     ps.setInt(1, id);
                     try (ResultSet r2 = ps.executeQuery()) {
                         if (r2.next()) {
-                            int idAddrOrg = r2.getInt("id_adresse_org");
-                            Adresse addrOrg = r2.wasNull() ? null : adresseDAO.trouverParId(idAddrOrg);
+                            String addrOrg = r2.getString("adresse_org");
                             return new Association(id, nom, prenom, email, hash, tel, adresse, bloque,
                                     r2.getString("nom_organisation"), addrOrg, r2.getString("domaine_activite"),
                                     r2.getString("domaine_social"), r2.getInt("nombre_beneficiaires"));
@@ -203,14 +199,13 @@ public class UtilisateurDAO {
                 break;
 
             case "CENTRE_RECYCLAGE":
-                String sqlC = "SELECT p.nom_organisation, p.id_adresse_org, p.domaine_activite, c.capacite_traitement, c.horaires "
+                String sqlC = "SELECT p.nom_organisation, p.adresse_org, p.domaine_activite, c.capacite_traitement, c.horaires "
                             + "FROM partenaires p JOIN centres_recyclage c ON p.id_utilisateur = c.id_utilisateur WHERE p.id_utilisateur = ?";
                 try (PreparedStatement ps = conn.prepareStatement(sqlC)) {
                     ps.setInt(1, id);
                     try (ResultSet r2 = ps.executeQuery()) {
                         if (r2.next()) {
-                            int idAddrOrg = r2.getInt("id_adresse_org");
-                            Adresse addrOrg = r2.wasNull() ? null : adresseDAO.trouverParId(idAddrOrg);
+                            String addrOrg = r2.getString("adresse_org");
                             return new CentreRecyclage(id, nom, prenom, email, hash, tel, adresse, bloque,
                                     r2.getString("nom_organisation"), addrOrg, r2.getString("domaine_activite"),
                                     r2.getDouble("capacite_traitement"), r2.getString("horaires"));
@@ -228,4 +223,4 @@ public class UtilisateurDAO {
         if (u instanceof CentreRecyclage) return "CENTRE_RECYCLAGE";
         return "CITOYEN";
     }
-}
+    }
