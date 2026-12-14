@@ -38,7 +38,7 @@ public class Main extends Application {
     private VBox entete(String icone, String t, String sous) {
         Label i = new Label(icone);
         i.setStyle("-fx-font-size:36px;-fx-text-fill:#2c4f3b;-fx-background-color:#dde3d3;-fx-background-radius:50;-fx-min-width:80;-fx-min-height:80;-fx-alignment:center;");
-        VBox v = new VBox(4, i, titre(t), new Label(sous + "  🍃"));
+        VBox v = new VBox(4, i, titre(t), new Label(sous + "  " + Icones.FEUILLE));
         v.setAlignment(Pos.CENTER);
         return v;
     }
@@ -58,11 +58,11 @@ public class Main extends Application {
         });
         entrer.setDefaultButton(true);
         Action bientot = () -> info("Connexion externe bientôt disponible.");
-        VBox v = new VBox(16, entete("👤", "Connexion", "Bon retour parmi nous !"),
-                champ("✉", email), motDePasse(mdp, "Mot de passe"),
+        VBox v = new VBox(16, entete(Icones.UTILISATEUR, "Connexion", "Bon retour parmi nous !"),
+                champ(Icones.EMAIL, email), motDePasse(mdp, "Mot de passe"),
                 centre(souvenir, lien("Mot de passe oublié ?", () -> info("Contactez l'administrateur : admin@reloop.tn"))),
                 entrer, centre(new Label("───  Ou continuer avec  ───")),
-                centre(bouton("G", "round", bientot), bouton("🍎", "round", bientot), bouton("✉", "round", bientot)),
+                centre(bouton(Icones.GOOGLE, "round", bientot), bouton(Icones.APPLE, "round", bientot), bouton(Icones.EMAIL, "round", bientot)),
                 centre(new Label("Pas encore de compte ?"), lien("S'inscrire", this::inscription)));
         stage.setScene(fenetre(stage, 790, v));
     }
@@ -80,7 +80,7 @@ public class Main extends Application {
         ville.setPromptText("Choisir votre ville");
         TextField org = texte("Nom de l'organisation"), domaine = texte("Domaine d'activité"),
                 x = texte(""), y = texte("");
-        VBox pro = new VBox(8, champ("🏢", org), champ("♻", domaine), champ("•", x), champ("•", y));
+        VBox pro = new VBox(8, champ(Icones.ORGANISATION, org), champ(Icones.RECYCLAGE, domaine), champ(Icones.PUCE, x), champ(Icones.PUCE, y));
         pro.managedProperty().bind(pro.visibleProperty());
         Runnable adapter = () -> {
             boolean a = role.getValue().equals("Association");
@@ -116,9 +116,9 @@ public class Main extends Application {
             info("Compte créé. Connectez-vous !");
             connexion();
         });
-        VBox v = new VBox(9, entete("👤+", "Inscription", "Crée ton compte et fais la différence"),
-                champ("♻", role), champ("👤", prenom), champ("👤", nom), champ("📞", tel), champ("✉", email), motDePasse(mdp, "Mot de passe"),
-                motDePasse(conf, "Confirmer le mot de passe"), champ("📍", ville), pro, cgu, ok,
+        VBox v = new VBox(9, entete(Icones.UTILISATEUR + "+", "Inscription", "Crée ton compte et fais la différence"),
+                champ(Icones.RECYCLAGE, role), champ(Icones.UTILISATEUR, prenom), champ(Icones.UTILISATEUR, nom), champ(Icones.TELEPHONE, tel), champ(Icones.EMAIL, email), motDePasse(mdp, "Mot de passe"),
+                motDePasse(conf, "Confirmer le mot de passe"), champ(Icones.ADRESSE, ville), pro, cgu, ok,
                 centre(new Label("Déjà un compte ?"), lien("Se connecter", this::connexion)));
         ScrollPane sp = new ScrollPane(v);
         sp.setFitToWidth(true);
@@ -129,21 +129,21 @@ public class Main extends Application {
     private void accueil(Utilisateur u) {
         Map<String, java.util.function.Supplier<Node>> pages = new LinkedHashMap<>();
         if (u instanceof Administrateur) {
-            pages.put("🛡 Modération", () -> moderation(u));
-            pages.put("👥 Utilisateurs", () -> utilisateurs(u));
+            pages.put(Icones.MODERATION + " Modération", () -> moderation(u));
+            pages.put(Icones.UTILISATEURS + " Utilisateurs", () -> utilisateurs(u));
         } else if (u instanceof Citoyen c) {
-            pages.put("📢 Annonces", () -> catalogue(c));
-            pages.put("📅 Collectes", () -> collectesCitoyen(c));
-            pages.put("➕ Publier", () -> publier(c));
-            pages.put("📥 Demandes reçues", () -> recues(c));
-            pages.put("📤 Mes demandes", () -> miennes(c));
+            pages.put(Icones.ANNONCE + " Annonces", () -> catalogue(c));
+            pages.put(Icones.CALENDRIER + " Collectes", () -> collectesCitoyen(c));
+            pages.put(Icones.AJOUTER + " Publier", () -> publier(c));
+            pages.put(Icones.RECUES + " Demandes reçues", () -> recues(c));
+            pages.put(Icones.ENVOYEES + " Mes demandes", () -> miennes(c));
         } else if (u instanceof Association a) {
-            pages.put("🎁 Dons disponibles", () -> dons(a));
-            pages.put("📅 Organiser une collecte", () -> collectesAssociation(a));
+            pages.put(Icones.DON + " Dons disponibles", () -> dons(a));
+            pages.put(Icones.CALENDRIER + " Organiser une collecte", () -> collectesAssociation(a));
         } else if (u instanceof CentreRecyclage c) {
-            pages.put("♻ Recyclage", () -> traitements(c));
+            pages.put(Icones.RECYCLAGE + " Recyclage", () -> traitements(c));
         }
-        pages.put("👤 Mon profil", () -> profil(u));
+        pages.put(Icones.UTILISATEUR + " Mon profil", () -> profil(u));
 
         BorderPane zone = new BorderPane();
         ToggleGroup g = new ToggleGroup();
@@ -155,20 +155,20 @@ public class Main extends Application {
             b.setOnAction(e -> { b.setSelected(true); essayer(() -> zone.setCenter(page.get())); });
             menu.add(b);
         });
-        menu.add(bouton("⏻ Déconnexion", "nav", this::connexion));
+        menu.add(bouton(Icones.DECONNEXION + " Déconnexion", "nav", this::connexion));
         stage.setScene(fenetre(stage, 1150, zone, menu.toArray(Node[]::new)));
         ((ToggleButton) menu.get(0)).fire();
         stage.centerOnScreen();
     }
 
     private static String resume(Annonce a) {
-        return a.getTitre() + "   •   " + a.getTypeOffre() + "\n" + a.getObjet().getNom() + " — "
+        return a.getTitre() + "   " + Icones.PUCE + "   " + a.getTypeOffre() + "\n" + a.getObjet().getNom() + " — "
                 + a.getObjet().getEtat() + ", " + a.getObjet().getPoids() + " kg\n" + a.getDescription();
     }
 
     private static String resumeCollecte(Collecte c) {
-        return c.getTitre() + "   •   📅 " + c.getDateCollecte() + "   •   📍 " + c.getLieu()
-                + (c.isOuverte() ? "" : "   🔒 Clôturée")
+        return c.getTitre() + "   " + Icones.PUCE + "   " + Icones.CALENDRIER + " " + c.getDateCollecte() + "   " + Icones.PUCE + "   " + Icones.ADRESSE + " " + c.getLieu()
+                + (c.isOuverte() ? "" : "   " + Icones.VERROU + " Clôturée")
                 + "\nObjets recherchés : " + c.getObjetsRecherches()
                 + (c.getDescription() == null || c.getDescription().isBlank() ? "" : "\n" + c.getDescription());
     }
@@ -217,7 +217,7 @@ public class Main extends Application {
         ListView<Collecte> l = liste(Main::resumeCollecte);
         Action maj = () -> l.getItems().setAll(collectes.ouvertes());
         return page("Collectes ouvertes", l, maj,
-                bouton("🎁 Faire un don", "primary", () -> donPourCollecte(c, choix(l))));
+                bouton(Icones.DON + " Faire un don", "primary", () -> donPourCollecte(c, choix(l))));
     }
 
     /** Formulaire de don pour une collecte. */
@@ -232,7 +232,7 @@ public class Main extends Application {
         apercu.setFitWidth(220);
         apercu.setFitHeight(130);
         apercu.setPreserveRatio(true);
-        Button photoBtn = new Button("📷 Ajouter une photo");
+        Button photoBtn = new Button(Icones.PHOTO + " Ajouter une photo");
         photoBtn.getStyleClass().add("second");
         photoBtn.setOnAction(e -> {
             FileChooser fc = new FileChooser();
@@ -243,7 +243,7 @@ public class Main extends Application {
             apercu.setImage(new Image(f.toURI().toString(), 220, 130, true, true));
         });
         photoBtn.setCursor(javafx.scene.Cursor.HAND);
-        Label infos = new Label(col.getTitre() + "  •  " + col.getLieu() + "  •  " + col.getDateCollecte()
+        Label infos = new Label(col.getTitre() + "  " + Icones.PUCE + "  " + col.getLieu() + "  " + Icones.PUCE + "  " + col.getDateCollecte()
                 + "\nObjets recherchés : " + col.getObjetsRecherches());
         infos.setWrapText(true);
         VBox box = formulaire(titre("Faire un don"), infos,
@@ -322,7 +322,7 @@ public class Main extends Application {
         apercu.setFitWidth(220);
         apercu.setFitHeight(130);
         apercu.setPreserveRatio(true);
-        Button choisir = bouton("📷 Choisir une photo", "second", () -> {
+        Button choisir = bouton(Icones.PHOTO + " Choisir une photo", "second", () -> {
             FileChooser fc = new FileChooser();
             fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Images", "*.png", "*.jpg", "*.jpeg", "*.gif"));
             File f = fc.showOpenDialog(stage);
@@ -353,7 +353,7 @@ public class Main extends Application {
     }
 
     private Node recues(Citoyen c) {
-        ListView<Demande> l = liste(d -> d.getAnnonce().getTitre() + "   •   " + d.getTypeDemande() + "\n"
+        ListView<Demande> l = liste(d -> d.getAnnonce().getTitre() + "   " + Icones.PUCE + "   " + d.getTypeDemande() + "\n"
                 + d.getCitoyen().getPrenom() + " : " + d.getMessage());
         Action maj = () -> l.getItems().setAll(demandes.recues(c));
         return page("Demandes reçues", l, maj,
@@ -362,7 +362,7 @@ public class Main extends Application {
     }
 
     private Node miennes(Citoyen c) {
-        ListView<Demande> l = liste(d -> d.getAnnonce().getTitre() + "   •   " + d.consulterStatut() + "\n"
+        ListView<Demande> l = liste(d -> d.getAnnonce().getTitre() + "   " + Icones.PUCE + "   " + d.consulterStatut() + "\n"
                 + d.getDateDemande() + " — " + d.getMessage());
         return page("Mes demandes", l, () -> l.getItems().setAll(new DemandeDAO().listerParCitoyen(c.getIdUtilisateur())));
     }
@@ -376,8 +376,8 @@ public class Main extends Application {
     }
 
     private Node utilisateurs(Utilisateur admin) {
-        ListView<Utilisateur> l = liste(x -> x.getPrenom() + " " + x.getNom() + "   •   " + x.getClass().getSimpleName()
-                + "\n" + x.getEmail() + "   •   " + x.getTelephone() + (x.isCompteBloque() ? "   ⛔ Bloqué" : "   ✅ Actif"));
+        ListView<Utilisateur> l = liste(x -> x.getPrenom() + " " + x.getNom() + "   " + Icones.PUCE + "   " + x.getClass().getSimpleName()
+                + "\n" + x.getEmail() + "   " + Icones.PUCE + "   " + x.getTelephone() + (x.isCompteBloque() ? "   " + Icones.BLOQUE + " Bloqué" : "   " + Icones.ACTIF + " Actif"));
         Action maj = () -> l.getItems().setAll(auth.lister());
         return page("Utilisateurs", l, maj,
                 bouton("Bloquer", "primary", () -> { auth.bloquer(admin, choix(l).getIdUtilisateur(), true); maj.run(); }),
@@ -410,15 +410,33 @@ public class Main extends Application {
     }
 
     private Node profil(Utilisateur u) {
-        VBox v = formulaire(titre("Mon profil"), new Label("👤  " + u.getPrenom() + " " + u.getNom()),
-                new Label("✉  " + u.getEmail()),
-                new Label("📞  " + u.getTelephone()));
-        if (u.getAdresse() != null) v.getChildren().add(new Label("📍  " + u.getAdresse()));
+        VBox v = formulaire(titre("Mon profil"), new Label(Icones.UTILISATEUR + "  " + u.getPrenom() + " " + u.getNom()),
+                new Label(Icones.EMAIL + "  " + u.getEmail()),
+                new Label(Icones.TELEPHONE + "  " + u.getTelephone()));
+        if (u.getAdresse() != null) v.getChildren().add(new Label(Icones.ADRESSE + "  " + u.getAdresse()));
         if (u instanceof Citoyen) essayer(() -> {
             Citoyen c = (Citoyen) new UtilisateurDAO().trouverParId(u.getIdUtilisateur());
-            v.getChildren().add(titre("🍃 " + c.getEcoPoints() + " EcoPoints"));
+            v.getChildren().add(titre(Icones.FEUILLE + " " + c.getEcoPoints() + " EcoPoints"));
         });
+        essayer(() -> v.getChildren().add(blocImpact(u)));
         return v;
+    }
+
+    /** Impact environnemental : personnel, ou global pour l'administrateur. */
+    private Node blocImpact(Utilisateur u) throws Exception {
+        boolean global = u instanceof Administrateur;
+        ImpactDAO dao = new ImpactDAO();
+        Impact i = global ? dao.global() : dao.parUtilisateur(u.getIdUtilisateur());
+        Label formules = new Label("Déchets évités = somme des poids (kg)\nCO2 évité = déchets évités × "
+                + Impact.CO2_PAR_KG + " (estimation)");
+        formules.setStyle("-fx-font-size:11px;-fx-opacity:0.7;");
+        return new VBox(8,
+                titre(Icones.IMPACT + (global ? " Impact global ReLoop" : " Mon impact")),
+                new Label(Icones.DON + "  Objets réutilisés : " + i.getNombreObjetsReutilises()),
+                new Label(Icones.RECYCLAGE + "  Objets recyclés : " + i.getNombreObjetsRecycles()),
+                new Label(String.format("%s  Déchets évités : %.1f kg", Icones.HERBE, i.calculerDechetsEvites())),
+                new Label(String.format("%s  CO2 évité : %.1f kg", Icones.FEUILLE, i.calculerCO2Evite())),
+                formules);
     }
 
     public static void main(String[] args) { launch(args); }

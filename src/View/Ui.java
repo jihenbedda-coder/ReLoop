@@ -23,8 +23,8 @@ final class Ui {
         try { a.run(); }
         catch (Exception e) { erreur(e.getMessage()); }
     }
-    static void info(String m) { message("🍃", "C'est fait", m); }
-    static void erreur(String m) { message("⚠", "Attention", m); }
+    static void info(String m) { message(Icones.FEUILLE, "C'est fait", m); }
+    static void erreur(String m) { message(Icones.ATTENTION, "Attention", m); }
 
     private static void message(String icone, String t, String m) {
         Label i = css(new Label(icone), "dialog-icon");
@@ -63,7 +63,7 @@ final class Ui {
         return b;
     }
     static Button principal(String t, Action a) {
-        Button b = bouton(t + "   ➜", "primary", a);
+        Button b = bouton(t + "   " + Icones.FLECHE, "primary", a);
         b.setMaxWidth(Double.MAX_VALUE);
         return b;
     }
@@ -95,16 +95,16 @@ final class Ui {
         TextField clair = texte(invite);
         clair.textProperty().bindBidirectional(p.textProperty());
         clair.setVisible(false);
-        ToggleButton oeil = css(new ToggleButton("👁"), "win");
+        ToggleButton oeil = css(new ToggleButton(Icones.OEIL), "win");
         clair.visibleProperty().bind(oeil.selectedProperty());
         p.visibleProperty().bind(oeil.selectedProperty().not());
-        return champ("🔒", new StackPane(p, clair), oeil);
+        return champ(Icones.VERROU, new StackPane(p, clair), oeil);
     }
     static VBox formulaire(Node... n) { return css(new VBox(12, n), "form"); }
 
     static <T> ListView<T> liste(Function<T, String> texte) {
         ListView<T> l = new ListView<>();
-        l.setPlaceholder(new Label("Rien à afficher pour le moment 🌿"));
+        l.setPlaceholder(new Label("Rien à afficher pour le moment " + Icones.HERBE));
         l.setCellFactory(v -> new ListCell<T>() {
             @Override protected void updateItem(T t, boolean vide) {
                 super.updateItem(t, vide);
@@ -125,7 +125,7 @@ final class Ui {
     static <T> VBox page(String t, ListView<T> l, Action maj, Node... actions) {
         essayer(maj);
         HBox barre = new HBox(10, actions);
-        barre.getChildren().add(bouton("⟳ Actualiser", "second", maj));
+        barre.getChildren().add(bouton(Icones.ACTUALISER + " Actualiser", "second", maj));
         VBox.setVgrow(l, Priority.ALWAYS);
         return new VBox(14, titre(t), l, barre);
     }
@@ -145,9 +145,9 @@ final class Ui {
         gauche.setMinWidth(385);
 
         HBox controles = new HBox(6,
-                bouton("−", "win", () -> s.setIconified(true)),
-                bouton("□", "win", () -> s.setMaximized(!s.isMaximized())),
-                bouton("×", "win", s::close));
+                bouton(Icones.REDUIRE, "win", () -> s.setIconified(true)),
+                bouton(Icones.AGRANDIR, "win", () -> s.setMaximized(!s.isMaximized())),
+                bouton(Icones.FERMER, "win", s::close));
         controles.setAlignment(Pos.CENTER_RIGHT);
         final double[] d = new double[2];
         controles.setOnMousePressed(e -> { d[0] = e.getScreenX() - s.getX(); d[1] = e.getScreenY() - s.getY(); });

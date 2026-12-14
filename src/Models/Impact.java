@@ -3,7 +3,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class Impact {
-	private int idImpact;
+    /** Hypothèse du projet : 1 kg d'objet sauvé évite 2 kg de CO2. */
+    public static final double CO2_PAR_KG = 2.0;
+
+    private int idImpact;
     private double quantiteDechetsEvites;
     private double quantiteCO2Evitee;
     private int nombreObjetsReutilises;
@@ -61,18 +64,28 @@ public class Impact {
             return;
         }
 
-        if (o.verifierReutilisation()) {
+        objets.add(o);
+        ajouter(poids, o.verifierReutilisation());
+    }
+
+    /** Comptabilise un objet réutilisé (true) ou recyclé (false). */
+    public void ajouter(double poids, boolean reutilise) {
+        if (reutilise) {
             nombreObjetsReutilises++;
         } else {
             nombreObjetsRecycles++;
         }
-
-        objets.add(o);
         quantiteDechetsEvites += poids;
-
-        quantiteCO2Evitee += poids * 2;
-
+        quantiteCO2Evitee += poids * CO2_PAR_KG;
         dateCalcul = LocalDate.now();
+    }
+
+    public int getNombreObjetsReutilises() {
+        return nombreObjetsReutilises;
+    }
+
+    public int getNombreObjetsRecycles() {
+        return nombreObjetsRecycles;
     }
 
     // Afficher les statistiques
