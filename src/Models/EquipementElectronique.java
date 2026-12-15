@@ -1,5 +1,7 @@
 package Models;
 
+import java.time.LocalDate;
+
 public class EquipementElectronique extends Objet {
 
     
@@ -21,6 +23,19 @@ public class EquipementElectronique extends Objet {
     }
 
     
+
+    // CHARGEMENT depuis la base
+    public EquipementElectronique(int idObjet, String nom, String description, EtatObjet etat, double poids,
+                                  String localisation, LocalDate dateAjout, boolean disponible,
+                                  String marque, String modele, String typeEquipement,
+                                  boolean fonctionnel, boolean presenceBatterie) {
+        super(idObjet, nom, description, etat, poids, localisation, dateAjout, disponible);
+        this.marque = marque;
+        this.modele = modele;
+        this.typeEquipement = typeEquipement;
+        this.fonctionnel = fonctionnel;
+        this.presenceBatterie = presenceBatterie;
+    }
 
     /** Un texte est valide s'il n'est pas null et pas vide (espaces ignorés). */
     private boolean texteValide(String texte) {

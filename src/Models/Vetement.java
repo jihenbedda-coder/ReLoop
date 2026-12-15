@@ -1,5 +1,7 @@
 package Models;
 
+import java.time.LocalDate;
+
 public class Vetement extends Objet {
 
     
@@ -20,6 +22,17 @@ public class Vetement extends Objet {
     }
 
     
+
+    // CHARGEMENT depuis la base
+    public Vetement(int idObjet, String nom, String description, EtatObjet etat, double poids,
+                    String localisation, LocalDate dateAjout, boolean disponible,
+                    String taille, String couleur, String matiere, String typeVetement) {
+        super(idObjet, nom, description, etat, poids, localisation, dateAjout, disponible);
+        this.taille = taille;
+        this.couleur = couleur;
+        this.matiere = matiere;
+        this.typeVetement = typeVetement;
+    }
 
     /** Un texte est valide s'il n'est pas null et pas vide (espaces ignorés). */
     private boolean texteValide(String texte) {

@@ -74,6 +74,18 @@ public class DatabaseConnection {
                 + "AND id_objet IN (SELECT id_objet FROM traitements)");
         st.executeUpdate("UPDATE annonces SET statut = 'CLOTUREE' WHERE statut = 'ACTIVE' AND type_offre = 'DON' "
                 + "AND id_objet IN (SELECT id_objet FROM dons)");
+
+        // 8. caractéristiques propres à chaque catégorie d'objet (vêtement, meuble, équipement électronique)
+        String[] colonnes = {
+            "taille TEXT", "couleur TEXT", "matiere TEXT", "type_vetement TEXT",
+            "materiau TEXT", "longueur REAL", "largeur REAL", "hauteur REAL", "demontable INTEGER",
+            "marque TEXT", "modele TEXT", "type_equipement TEXT", "fonctionnel INTEGER", "presence_batterie INTEGER"
+        };
+        for (String col : colonnes) {
+            try {
+                st.executeUpdate("ALTER TABLE objets ADD COLUMN " + col);
+            } catch (SQLException dejaFait) { /* la colonne existe déjà */ }
+        }
     }
 
 

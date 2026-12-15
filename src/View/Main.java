@@ -164,9 +164,22 @@ public class Main extends Application {
         stage.centerOnScreen();
     }
 
+    /** Catégorie de l'objet et ses caractéristiques. */
+    private static String categorie(Objet o) {
+        if (o instanceof Vetement v)
+            return "Vêtement : " + v.getTypeVetement() + ", taille " + v.getTaille() + ", " + v.getCouleur() + ", " + v.getMatiere();
+        if (o instanceof Meuble m)
+            return "Meuble : " + m.getMateriau() + (m.getDimensions() == null ? "" : ", " + m.getDimensions())
+                    + (m.isDemontable() ? ", démontable" : ", non démontable");
+        if (o instanceof EquipementElectronique e)
+            return "Équipement électronique : " + e.getTypeEquipement() + " " + e.getMarque() + " " + e.getModele()
+                    + (e.isFonctionnel() ? ", fonctionnel" : ", en panne") + (e.isPresenceBatterie() ? ", avec batterie" : "");
+        return "Objet";
+    }
+
     private static String resume(Annonce a) {
         return a.getTitre() + "   " + Icones.PUCE + "   " + a.getTypeOffre() + "\n" + a.getObjet().getNom() + " — "
-                + a.getObjet().getEtat() + ", " + a.getObjet().getPoids() + " kg\n" + a.getDescription();
+                + a.getObjet().getEtat() + ", " + a.getObjet().getPoids() + " kg\n" + categorie(a.getObjet()) + "\n" + a.getDescription();
     }
 
     private static String resumeMienne(Annonce a) {
@@ -269,6 +282,7 @@ public class Main extends Application {
         desc.setPromptText("Description");
         desc.setPrefRowCount(3);
         ComboBox<EtatObjet> etat = combo(EtatObjet.values());
+        ChampsObjet champs = new ChampsObjet();
         File[] choisie = new File[1];
         ImageView apercu = new ImageView();
         apercu.setFitWidth(220);
@@ -290,6 +304,7 @@ public class Main extends Application {
         infos.setWrapText(true);
         VBox box = formulaire(titre("Faire un don"), infos,
                 nom, desc, poids, lieu, new Label("État de l'objet"), etat,
+                new Label("Catégorie de l'objet"), champs.noeud(),
                 new Label("Photo de l'objet"), photoBtn, apercu);
         box.setPrefWidth(440);
         apercu.managedProperty().bind(apercu.imageProperty().isNotNull());
@@ -307,7 +322,7 @@ public class Main extends Application {
                 try { kg = Double.parseDouble(poids.getText().trim().replace(',', '.')); }
                 catch (NumberFormatException x) { throw new IllegalArgumentException("Saisissez le poids en kg (ex : 2,5)."); }
                 int idObjet = annonces.donnerPourCollecte(c, col, desc.getText(),
-                        new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
+                        champs.creer(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
                 if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
             } catch (Exception ex) {
                 erreur(ex.getMessage());
@@ -359,6 +374,7 @@ public class Main extends Application {
         desc.setPrefRowCount(3);
         ComboBox<TypeOffre> type = combo(TypeOffre.values());
         ComboBox<EtatObjet> etat = combo(EtatObjet.values());
+        ChampsObjet champs = new ChampsObjet();
         File[] choisie = new File[1];
         ImageView apercu = new ImageView();
         apercu.setFitWidth(220);
@@ -374,12 +390,13 @@ public class Main extends Application {
         });
         VBox form = formulaire(titre("Publier une annonce"), titre, nom, desc, poids, lieu,
                 new Label("Type d'offre"), type, new Label("État de l'objet"), etat,
+                new Label("Catégorie de l'objet"), champs.noeud(),
                 new Label("Photo de l'objet"), choisir, apercu,
                 principal("Publier", () -> {
                     double kg = Double.parseDouble(poids.getText().trim().replace(',', '.'));
                     TypeOffre t = type.getValue();
                     int idObjet = annonces.publier(c, titre.getText(), desc.getText(), t,
-                            new Objet(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
+                            champs.creer(nom.getText(), desc.getText(), etat.getValue(), kg, lieu.getText()));
                     if (choisie[0] != null) enregistrerPhoto(choisie[0], idObjet);
                     info(switch (t) {
                         case DON -> "Don publié : il est visible par les associations.";
@@ -387,7 +404,7 @@ public class Main extends Application {
                         default -> "Annonce envoyée à la modération.";
                     });
                     titre.clear(); nom.clear(); desc.clear(); poids.clear(); lieu.clear();
-                    apercu.setImage(null); choisie[0] = null;
+                    apercu.setImage(null); choisie[0] = null; champs.vider();
                 }));
         ScrollPane sp = new ScrollPane(form);
         sp.setFitToWidth(true);
