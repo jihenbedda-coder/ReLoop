@@ -1,5 +1,6 @@
-
 package Models;
+
+import java.time.LocalDate;
 
 // Meuble hérite de la classe mère Objet
 public class Meuble extends Objet {
@@ -15,6 +16,16 @@ public class Meuble extends Objet {
         // Appel du constructeur de la classe mère Objet
         super(nom, description, etat, poids, localisation);
         // Initialisation des attributs du meuble
+        this.materiau = materiau;
+        this.dimensions = dimensions;
+        this.demontable = demontable;
+    }
+
+    // CHARGEMENT depuis la base
+    public Meuble(int idObjet, String nom, String description, EtatObjet etat, double poids,
+                  String localisation, LocalDate dateAjout, boolean disponible,
+                  String materiau, Dimensions dimensions, boolean demontable) {
+        super(idObjet, nom, description, etat, poids, localisation, dateAjout, disponible);
         this.materiau = materiau;
         this.dimensions = dimensions;
         this.demontable = demontable;
