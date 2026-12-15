@@ -135,13 +135,16 @@ public class Main extends Application {
             pages.put(Icones.ANNONCE + " Annonces", () -> catalogue(c));
             pages.put(Icones.CALENDRIER + " Collectes", () -> collectesCitoyen(c));
             pages.put(Icones.AJOUTER + " Publier", () -> publier(c));
+            pages.put(Icones.ANNONCE + " Mes annonces", () -> mesAnnonces(c));
             pages.put(Icones.RECUES + " Demandes reçues", () -> recues(c));
             pages.put(Icones.ENVOYEES + " Mes demandes", () -> miennes(c));
         } else if (u instanceof Association a) {
             pages.put(Icones.DON + " Dons disponibles", () -> dons(a));
             pages.put(Icones.CALENDRIER + " Organiser une collecte", () -> collectesAssociation(a));
+            pages.put(Icones.RECUES + " Historique", () -> historiqueDons(a));
         } else if (u instanceof CentreRecyclage c) {
             pages.put(Icones.RECYCLAGE + " Recyclage", () -> traitements(c));
+            pages.put(Icones.RECUES + " Historique", () -> historiqueRecyclage(c));
         }
         pages.put(Icones.UTILISATEUR + " Mon profil", () -> profil(u));
 
@@ -166,6 +169,43 @@ public class Main extends Application {
                 + a.getObjet().getEtat() + ", " + a.getObjet().getPoids() + " kg\n" + a.getDescription();
     }
 
+    private static String resumeMienne(Annonce a) {
+        String statut = switch (a.consulterStatut()) {
+            case EN_ATTENTE -> "⏳ En attente de modération (administrateur)";
+            case ACTIVE -> !a.getObjet().isDisponible() ? "🔄 Prise en charge, en cours de traitement"
+                    : switch (a.getTypeOffre()) {
+                        case DON -> "✅ Publiée : visible par les associations";
+                        case RECYCLAGE -> "✅ Publiée : visible par le centre de recyclage";
+                        default -> "✅ Publiée : visible par les citoyens";
+                    };
+            case REFUSEE -> switch (a.getTypeOffre()) {
+                case RECYCLAGE -> "❌ Refusée par le centre de recyclage";
+                case DON -> "❌ Refusée par l'association";
+                default -> "❌ Refusée par l'administrateur";
+            };
+            case CLOTUREE -> switch (a.getTypeOffre()) {
+                case RECYCLAGE -> "♻ Acceptée par le centre : recyclée";
+                case DON -> "🎁 Don accepté par une association";
+                default -> "📦 Récupérée / terminée";
+            };
+            case ANNULEE -> "🗑 Supprimée par vous";
+        };
+        return resume(a) + "\nStatut : " + statut;
+    }
+
+    /** Texte d'une annonce vue par une association ou un centre, avec son statut. */
+    private static String resumePartenaire(Annonce a) {
+        String statut = switch (a.consulterStatut()) {
+            case CLOTUREE -> a.getTypeOffre() == TypeOffre.RECYCLAGE ? "♻ Acceptée et recyclée" : "🎁 Don accepté";
+            case REFUSEE -> "❌ Refusée par vous";
+            case ACTIVE -> "⏳ En attente de votre décision";
+            case ANNULEE -> "🗑 Supprimée par le citoyen";
+            case EN_ATTENTE -> "⏳ En attente de modération";
+        };
+        String citoyen = a.getCitoyen() == null ? "" : "\nCitoyen : " + a.getCitoyen().getPrenom() + " " + a.getCitoyen().getNom();
+        return resume(a) + citoyen + "\nStatut : " + statut;
+    }
+
     private static String resumeCollecte(Collecte c) {
         return c.getTitre() + "   " + Icones.PUCE + "   " + Icones.CALENDRIER + " " + c.getDateCollecte() + "   " + Icones.PUCE + "   " + Icones.ADRESSE + " " + c.getLieu()
                 + (c.isOuverte() ? "" : "   " + Icones.VERROU + " Clôturée")
@@ -182,13 +222,15 @@ public class Main extends Application {
         Files.copy(source.toPath(), photo(idObjet).toPath(), StandardCopyOption.REPLACE_EXISTING);
     }
 
-    private static ListView<Annonce> listeAnnonces() {
-        ListView<Annonce> l = liste(Main::resume);
+    private static ListView<Annonce> listeAnnonces() { return listeAnnonces(Main::resume); }
+
+    private static ListView<Annonce> listeAnnonces(java.util.function.Function<Annonce, String> texte) {
+        ListView<Annonce> l = liste(texte);
         l.setCellFactory(v -> new ListCell<Annonce>() {
             @Override protected void updateItem(Annonce a, boolean vide) {
                 super.updateItem(a, vide);
                 if (vide || a == null) { setGraphic(null); return; }
-                Label c = css(new Label(resume(a)), "item");
+                Label c = css(new Label(texte.apply(a)), "item");
                 c.setWrapText(true);
                 c.prefWidthProperty().bind(l.widthProperty().subtract(30));
                 File f = photo(a.getObjet().getIdObjet());
@@ -205,7 +247,7 @@ public class Main extends Application {
         ListView<Annonce> l = listeAnnonces();
         TextField msg = texte("Votre message");
         ComboBox<TypeDemande> type = combo(TypeDemande.values());
-        return page("Annonces actives", l, () -> l.getItems().setAll(annonces.pourCitoyens()),
+        return page("Annonces actives", l, () -> l.getItems().setAll(annonces.pourCitoyens(c)),
                 formulaire(msg), formulaire(type), bouton("Envoyer une demande", "primary", () -> {
                     demandes.envoyer(c, choix(l), msg.getText(), type.getValue());
                     info("Demande envoyée.");
@@ -352,6 +394,17 @@ public class Main extends Application {
         return sp;
     }
 
+    private Node mesAnnonces(Citoyen c) {
+        ListView<Annonce> l = listeAnnonces(Main::resumeMienne);
+        Action maj = () -> l.getItems().setAll(annonces.mesAnnonces(c));
+        return page("Mes annonces", l, maj,
+                bouton("Supprimer l'annonce", "second", () -> {
+                    annonces.annuler(c, choix(l));
+                    info("Annonce supprimée.");
+                    maj.run();
+                }));
+    }
+
     private Node recues(Citoyen c) {
         ListView<Demande> l = liste(d -> d.getAnnonce().getTitre() + "   " + Icones.PUCE + "   " + d.getTypeDemande() + "\n"
                 + d.getCitoyen().getPrenom() + " : " + d.getMessage());
@@ -405,8 +458,25 @@ public class Main extends Application {
         ListView<Annonce> l = listeAnnonces();
         Action maj = () -> l.getItems().setAll(annonces.recyclage());
         return page("Annonces de recyclage", l, maj,
-                bouton("Accepter", "primary", () -> { partenaires.accepterObjet(c, choix(l).getObjet()); maj.run(); }),
-                bouton("Marquer recyclé", "second", () -> { partenaires.recycler(c, choix(l).getObjet()); info("Objet recyclé."); maj.run(); }));
+                bouton("Accepter et recycler", "primary", () -> {
+                    partenaires.accepterRecyclage(c, choix(l));
+                    info("Objet accepté et recyclé.");
+                    maj.run();
+                }),
+                bouton("Refuser", "second", () -> {
+                    partenaires.refuserRecyclage(c, choix(l));
+                    maj.run();
+                }));
+    }
+
+    private Node historiqueDons(Association a) {
+        ListView<Annonce> l = listeAnnonces(Main::resumePartenaire);
+        return page("Historique des dons", l, () -> l.getItems().setAll(annonces.historiqueDons(a)));
+    }
+
+    private Node historiqueRecyclage(CentreRecyclage c) {
+        ListView<Annonce> l = listeAnnonces(Main::resumePartenaire);
+        return page("Historique du recyclage", l, () -> l.getItems().setAll(annonces.historiqueRecyclage(c)));
     }
 
     private Node profil(Utilisateur u) {

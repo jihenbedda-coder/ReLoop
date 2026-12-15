@@ -55,6 +55,40 @@ public class AnnonceDAO {
         return liste;
     }
 
+    public ArrayList<Annonce> listerParCitoyen(int idCitoyen) throws SQLException {
+        ArrayList<Annonce> liste = new ArrayList<>();
+        String sql = "SELECT * FROM annonces WHERE id_citoyen = ? ORDER BY id_annonce DESC";
+        Connection conn = DatabaseConnection.getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, idCitoyen);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) liste.add(construireAnnonce(rs));
+            }
+        }
+        return liste;
+    }
+
+    /** Annonces d'un type déjà traitées par un partenaire (acceptées ou refusées par lui). */
+    public ArrayList<Annonce> listerTraiteesPar(int idPartenaire, TypeOffre type) throws SQLException {
+        ArrayList<Annonce> liste = new ArrayList<>();
+        String sql = "SELECT * FROM annonces WHERE type_offre = ? AND ("
+                   + "id_moderateur = ? "
+                   + "OR id_objet IN (SELECT id_objet FROM dons WHERE id_association = ?) "
+                   + "OR id_objet IN (SELECT id_objet FROM traitements WHERE id_centre = ?)) "
+                   + "ORDER BY id_annonce DESC";
+        Connection conn = DatabaseConnection.getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, type.name());
+            ps.setInt(2, idPartenaire);
+            ps.setInt(3, idPartenaire);
+            ps.setInt(4, idPartenaire);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) liste.add(construireAnnonce(rs));
+            }
+        }
+        return liste;
+    }
+
     public ArrayList<Annonce> listerAnnoncesActives() throws SQLException {
         return listerParStatut(StatutAnnonce.ACTIVE);
     }

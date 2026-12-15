@@ -36,14 +36,51 @@ public class AnnonceService {
         return publier(c, "Don pour : " + col.getTitre(), desc, TypeOffre.DON, o, col.getIdCollecte());
     }
 
+    /** Toutes les annonces du citoyen, quel que soit leur statut. */
+    public List<Annonce> mesAnnonces(Citoyen c) throws Exception {
+        return annonces.listerParCitoyen(c.getIdUtilisateur());
+    }
+
+    /** Le citoyen supprime son annonce : elle disparaît chez l'admin, les partenaires et les autres citoyens. */
+    public void annuler(Citoyen c, Annonce a) throws Exception {
+        Annonce fraiche = annonces.trouverParId(a.getIdAnnonce());
+        if (fraiche == null || fraiche.getCitoyen() == null
+                || fraiche.getCitoyen().getIdUtilisateur() != c.getIdUtilisateur())
+            throw new SecurityException("Ce n'est pas votre annonce.");
+        StatutAnnonce s = fraiche.consulterStatut();
+        if (s != StatutAnnonce.EN_ATTENTE && s != StatutAnnonce.ACTIVE)
+            throw new IllegalStateException("Cette annonce ne peut plus être supprimée.");
+        if (!fraiche.getObjet().isDisponible())
+            throw new IllegalStateException("Cet objet est déjà pris en charge, impossible de supprimer.");
+        int id = fraiche.getIdAnnonce();
+        Tx.run(x -> {
+            Tx.update(x, "UPDATE annonces SET statut='ANNULEE' WHERE id_annonce=?", id);
+            // les demandes en attente sur cette annonce sont annulées aussi
+            Tx.update(x, "UPDATE demandes SET statut='ANNULEE' WHERE id_annonce=? AND statut='EN_ATTENTE'", id);
+            return null;
+        });
+    }
+
+    /** Historique de l'association : dons acceptés ou refusés par elle. */
+    public List<Annonce> historiqueDons(Association a) throws Exception {
+        return annonces.listerTraiteesPar(a.getIdUtilisateur(), TypeOffre.DON);
+    }
+
+    /** Historique du centre : annonces de recyclage acceptées ou refusées par lui. */
+    public List<Annonce> historiqueRecyclage(CentreRecyclage c) throws Exception {
+        return annonces.listerTraiteesPar(c.getIdUtilisateur(), TypeOffre.RECYCLAGE);
+    }
+
     public List<Annonce> actives() throws Exception { return annonces.listerAnnoncesActives(); }
     public List<Annonce> enAttente() throws Exception { return annonces.listerParStatut(StatutAnnonce.EN_ATTENTE); }
 
-    /** Ce que voient les citoyens : jamais les dons ni le recyclage. */
-    public List<Annonce> pourCitoyens() throws Exception {
+    /** Ce que voit un citoyen : jamais les dons ni le recyclage, ni ses propres annonces. */
+    public List<Annonce> pourCitoyens(Citoyen c) throws Exception {
         return annonces.listerAnnoncesActives().stream()
                 .filter(a -> a.getTypeOffre() == TypeOffre.REPARATION
                         || a.getTypeOffre() == TypeOffre.RECUPERATION)
+                .filter(a -> a.getCitoyen() == null
+                        || a.getCitoyen().getIdUtilisateur() != c.getIdUtilisateur())
                 .toList();
     }
 
@@ -66,7 +103,7 @@ public class AnnonceService {
     /** Réservé au centre de recyclage. */
     public List<Annonce> recyclage() throws Exception {
         return annonces.listerAnnoncesActives().stream()
-                .filter(a -> a.getTypeOffre() == TypeOffre.RECYCLAGE)
+                .filter(a -> a.getTypeOffre() == TypeOffre.RECYCLAGE && a.getObjet().isDisponible())
                 .toList();
     }
 

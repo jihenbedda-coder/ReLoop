@@ -9,6 +9,9 @@ public class PartenaireService {
 
     /** L'association accepte le don d'une annonce : vérifie l'état, réserve l'objet, clôture l'annonce, points au donateur. */
     public void recevoirDon(Association a, Annonce n) throws Exception {
+        Annonce fraiche = annonces.trouverParId(n.getIdAnnonce());
+        if (fraiche == null || fraiche.consulterStatut() != StatutAnnonce.ACTIVE)
+            throw new IllegalStateException("Cette annonce n'est plus disponible (supprimée par le citoyen).");
         Objet o = n.getObjet();
         if (!a.verifierObjet(o)) throw new IllegalArgumentException("Objet non acceptable en don (état insuffisant).");
         int idDonateur = n.getCitoyen().getIdUtilisateur();
@@ -39,8 +42,15 @@ public class PartenaireService {
         });
     }
 
-    public void accepterObjet(CentreRecyclage centre, Objet o) throws Exception {
-        if (o.getEtat() != EtatObjet.MAUVAIS) throw new IllegalArgumentException("Objet encore réutilisable.");
+    /** Le centre accepte une annonce de recyclage : l'objet est recyclé tout de suite et l'annonce est clôturée. */
+    public void accepterRecyclage(CentreRecyclage centre, Annonce n) throws Exception {
+        Annonce fraiche = annonces.trouverParId(n.getIdAnnonce());
+        if (fraiche == null || fraiche.consulterStatut() != StatutAnnonce.ACTIVE)
+            throw new IllegalStateException("Cette annonce n'est plus disponible (supprimée par le citoyen).");
+        Objet o = fraiche.getObjet();
+        // règle métier du modèle : seul un objet non réutilisable est recyclable
+        if (!centre.verifierObjet(o))
+            throw new IllegalArgumentException("Objet encore réutilisable : il ne peut pas être recyclé.");
         Tx.run(c -> {
             try (PreparedStatement ps = c.prepareStatement(
                     "SELECT COALESCE(SUM(quantite_kg),0) FROM traitements WHERE id_centre=? AND statut<>'RECYCLE'")) {
@@ -51,18 +61,19 @@ public class PartenaireService {
                 }
             }
             Tx.reserver(c, o.getIdObjet());
-            Tx.update(c, "INSERT INTO traitements (id_objet,id_centre,quantite_kg,statut,date_traitement) VALUES (?,?,?,'ACCEPTE',date('now'))",
+            // accepté = recyclé directement
+            Tx.update(c, "INSERT INTO traitements (id_objet,id_centre,quantite_kg,statut,date_traitement) VALUES (?,?,?,'RECYCLE',date('now'))",
                     o.getIdObjet(), centre.getIdUtilisateur(), o.getPoids());
+            Tx.update(c, "UPDATE annonces SET statut='CLOTUREE' WHERE id_annonce=?", fraiche.getIdAnnonce());
             return null;
         });
     }
 
-    public void recycler(CentreRecyclage centre, Objet o) throws Exception {
-        Tx.run(c -> {
-            if (Tx.update(c, "UPDATE traitements SET statut='RECYCLE' WHERE id_objet=? AND id_centre=? AND statut='ACCEPTE'",
-                    o.getIdObjet(), centre.getIdUtilisateur()) == 0)
-                throw new IllegalStateException("L'objet doit d'abord être accepté.");
-            return null;
-        });
+    /** Le centre refuse l'annonce de recyclage : elle passe à REFUSEE. */
+    public void refuserRecyclage(CentreRecyclage centre, Annonce n) throws Exception {
+        Annonce fraiche = annonces.trouverParId(n.getIdAnnonce());
+        if (fraiche == null || fraiche.consulterStatut() != StatutAnnonce.ACTIVE)
+            throw new IllegalStateException("Cette annonce n'est plus disponible (supprimée par le citoyen).");
+        annonces.moderer(n.getIdAnnonce(), StatutAnnonce.REFUSEE, centre.getIdUtilisateur());
     }
 }
